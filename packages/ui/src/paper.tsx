@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Sticker, type StickerName } from "./marks";
 
 /** Figma "Paper / Taped photograph". The image fills the frame at 141 × 94 proportions. */
 export function TapedPhoto({
@@ -29,19 +30,22 @@ export function TapedPhoto({
 /** A torn-off note, as used for written memories. */
 export function PaperNote({
   title,
+  sticker,
   children,
   className = "",
 }: {
   title: string;
-  children: ReactNode;
+  sticker?: StickerName;
+  children?: ReactNode;
   className?: string;
 }) {
   return (
     <div
       className={`border border-rule bg-sheet px-3 pt-4 pb-3 font-hand shadow-paper ${className}`}
     >
-      <p className="text-[23px] leading-tight">{title}</p>
-      <p className="mt-1 text-lg leading-tight">{children}</p>
+      {sticker && <Sticker name={sticker} size={29} className="mb-1" />}
+      <p className="break-words text-[23px] leading-tight">{title}</p>
+      {children && <p className="mt-1 break-words text-lg leading-tight">{children}</p>}
     </div>
   );
 }

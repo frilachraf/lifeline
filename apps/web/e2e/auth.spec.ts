@@ -14,9 +14,16 @@ async function openEmailLink(page: Page, to: string, subject: string) {
     html = (await (await fetch(`${MAILPIT}/api/v1/message/${id}`)).json()).HTML;
   }).toPass({ timeout: 10_000 });
   const link = /href="([^"]+)"/.exec(html)?.[1]?.replaceAll("&amp;", "&");
-  expect(link).toBeTruthy();
-  await page.goto(link ?? "");
-  return link ?? "";
+  // The email points at the address in supabase/config.jsonc. Follow it on the server under test.
+  const { pathname, search } = new URL(link ?? "");
+  await page.goto(pathname + search);
+  return pathname + search;
+}
+
+async function signOut(page: Page) {
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/login$/);
 }
 
 async function signIn(page: Page, email: string, password: string) {
@@ -46,12 +53,12 @@ test("sign up, confirm, set a birthday, sign out and reset the password", async 
 
   await page.getByLabel("When were you born?").fill("2004-02-29");
   await page.getByRole("button", { name: "Start my timeline" }).click();
-  await expect(page.getByText("29 February 2004")).toBeVisible();
-  await page.reload();
+  await expect(page.getByRole("heading", { name: "My timeline" })).toBeVisible();
+  await expect(page.getByText("The first page is still blank")).toBeVisible();
+  await page.goto("/settings");
   await expect(page.getByText("29 February 2004")).toBeVisible();
 
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page).toHaveURL(/\/login$/);
+  await signOut(page);
   await page.goto("/");
   await expect(page).toHaveURL(/\/login$/);
 
@@ -66,13 +73,13 @@ test("sign up, confirm, set a birthday, sign out and reset the password", async 
   await openEmailLink(page, email, "Reset your");
   await page.getByLabel("New password").fill(second);
   await page.getByRole("button", { name: "Save new password" }).click();
-  await expect(page.getByRole("heading", { name: "Hello, Nour" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "My timeline" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await signOut(page);
   await signIn(page, email, first);
   await expect(page.getByText("That email and password don’t match.")).toBeVisible();
   await signIn(page, email, second);
-  await expect(page.getByRole("heading", { name: "Hello, Nour" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "My timeline" })).toBeVisible();
 });
 
 test("private pages need a session, and never redirect to another site", async ({ page }) => {
@@ -81,10 +88,10 @@ test("private pages need a session, and never redirect to another site", async (
 
   await page.goto("/login?next=https://evil.example");
   await signIn(page, "demo@lifeline.test", "lifeline-demo");
-  await expect(page.getByRole("heading", { name: "Hello, Demo" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "My timeline" })).toBeVisible();
   await expect(page).toHaveURL("/");
   // Seeded memories, read through Row Level Security.
-  await expect(page.locator("dd").nth(1)).toHaveText("10");
+  await expect(page.getByText("10 memories · 2004–2026")).toBeVisible();
 });
 
 test("the login page fits a phone", async ({ page }) => {

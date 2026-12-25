@@ -2,10 +2,12 @@
 
 import { birthdaySchema } from "@lifeline/shared";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { type FormState, failed, invalid } from "@/lib/form-state";
 import { createClient, getUserId } from "@/lib/supabase/server";
+import { THEME_COOKIE, themeSchema } from "@/lib/theme";
 
 export async function signOut() {
   const supabase = await createClient();
@@ -33,4 +35,15 @@ export async function saveBirthday(_: FormState, formData: FormData): Promise<Fo
   }
   revalidatePath("/");
   return { done: true };
+}
+
+export async function saveTheme(formData: FormData) {
+  const theme = themeSchema.safeParse(formData.get("theme"));
+  if (!theme.success) return;
+  (await cookies()).set(THEME_COOKIE, theme.data, {
+    httpOnly: true,
+    sameSite: "lax",
+    maxAge: 60 * 60 * 24 * 365,
+    path: "/",
+  });
 }

@@ -3,6 +3,7 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { Caveat, DM_Sans, Fraunces } from "next/font/google";
 import type { ReactNode } from "react";
+import { getTheme } from "@/lib/theme";
 
 const fraunces = Fraunces({
   subsets: ["latin", "latin-ext"],
@@ -18,11 +19,27 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { themeColor: "#fdfdfd" };
+/** The browser's own bars use the same colour as --color-sheet. */
+export async function generateViewport(): Promise<Viewport> {
+  const [light, dark] = ["#fdfdfd", "#1e1e1e"];
+  const theme = await getTheme();
+  if (theme !== "system") return { themeColor: theme === "dark" ? dark : light };
+  return {
+    themeColor: [
+      { media: "(prefers-color-scheme: light)", color: light },
+      { media: "(prefers-color-scheme: dark)", color: dark },
+    ],
+  };
+}
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const theme = await getTheme();
   return (
-    <html lang="en" className={`${fraunces.variable} ${dmSans.variable} ${caveat.variable}`}>
+    <html
+      lang="en"
+      data-theme={theme === "system" ? undefined : theme}
+      className={`${fraunces.variable} ${dmSans.variable} ${caveat.variable}`}
+    >
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );

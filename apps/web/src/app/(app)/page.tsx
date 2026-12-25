@@ -1,59 +1,69 @@
-import { toProfile } from "@lifeline/database";
-import { formatLocalDate } from "@lifeline/shared";
-import { Button, Icon, Wordmark } from "@lifeline/ui";
-import { redirect } from "next/navigation";
-import { PageTitle } from "@/components/page-title";
-import { createClient, getUserId } from "@/lib/supabase/server";
-import { signOut } from "./actions";
+import { groupByYear } from "@lifeline/shared";
+import { MemoryLink } from "@/components/memory-link";
+import { EmptyPage, Page } from "@/components/page";
+import { getProfile, listMemories } from "@/lib/memories";
 import { BirthdayForm } from "./birthday-form";
 
-export default async function HomePage() {
-  const userId = await getUserId();
-  if (!userId) redirect("/login");
+export default async function TimelinePage() {
+  const profile = await getProfile();
+  if (!profile.birthday) {
+    return (
+      <Page
+        title={profile.fullName ? `Hello, ${profile.fullName}` : "Hello"}
+        subtitle="A little archive of life, one moment at a time."
+      >
+        <BirthdayForm />
+      </Page>
+    );
+  }
 
-  const supabase = await createClient();
-  const [profileResult, memories] = await Promise.all([
-    supabase.from("profiles").select("*").eq("id", userId).single(),
-    supabase.from("memories").select("id", { count: "exact", head: true }).is("deleted_at", null),
-  ]);
-  if (profileResult.error) throw profileResult.error;
-  if (memories.error) throw memories.error;
-
-  const profile = toProfile(profileResult.data);
-  const count = memories.count ?? 0;
-
+  const memories = await listMemories();
+  const years = groupByYear(memories);
+  const span = [years.at(-1)?.year, years[0]?.year].filter(Boolean);
   return (
-    <div className="mx-auto max-w-2xl px-[22px] py-6 lg:py-12">
-      <header className="mb-10 flex items-center justify-between">
-        <Wordmark />
-        <form action={signOut}>
-          <Button type="submit" variant="outline">
-            Sign out
-          </Button>
-        </form>
-      </header>
-      <main>
-        <PageTitle
-          title={profile.fullName ? `Hello, ${profile.fullName}` : "Hello"}
-          subtitle="A little archive of life, one moment at a time."
-        />
-        {profile.birthday ? (
-          <dl className="mt-7 divide-y divide-rule border-b border-rule text-[15px]">
-            <div className="flex items-center gap-3 py-4">
-              <Icon name="calendar" />
-              <dt>Your story begins</dt>
-              <dd className="ml-auto font-hand text-[22px]">{formatLocalDate(profile.birthday)}</dd>
-            </div>
-            <div className="flex items-center gap-3 py-4">
-              <Icon name="notebook" />
-              <dt>Memories kept</dt>
-              <dd className="ml-auto font-hand text-[22px]">{count}</dd>
-            </div>
-          </dl>
-        ) : (
-          <BirthdayForm />
-        )}
-      </main>
-    </div>
+    <Page
+      title="My timeline"
+      subtitle="A little archive of life, one moment at a time."
+      footer={
+        <span>
+          {memories.length} {memories.length === 1 ? "memory" : "memories"}
+          {span.length > 0 && ` · ${[...new Set(span)].join("–")}`}
+        </span>
+      }
+    >
+      {years.length === 0 ? (
+        <EmptyPage title="The first page is still blank">
+          Your memories will appear here, newest first.
+        </EmptyPage>
+      ) : (
+        <>
+          <p className="mb-4 font-hand text-[25px] leading-tight">latest pages first</p>
+          <div className="ml-1 border-l border-ink">
+            {years.map(({ year, memories }) => (
+              <section
+                key={year}
+                aria-labelledby={`year-${year}`}
+                className="relative pb-10 pl-5 lg:pl-8"
+              >
+                <span
+                  aria-hidden="true"
+                  className="absolute top-3 -left-[4.5px] size-2 rounded-full border border-ink bg-sheet"
+                />
+                <h2 id={`year-${year}`} className="mb-3 font-display text-[31px] leading-tight">
+                  {year}
+                </h2>
+                <ul className="flex flex-col gap-8 lg:flex-row lg:flex-wrap lg:gap-10">
+                  {memories.map((memory) => (
+                    <li key={memory.id} className="w-full max-w-[300px] lg:w-[210px]">
+                      <MemoryLink memory={memory} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </>
+      )}
+    </Page>
   );
 }

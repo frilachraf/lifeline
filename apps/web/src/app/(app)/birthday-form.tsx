@@ -8,7 +8,7 @@ import { saveBirthday } from "./actions";
 export function BirthdayForm() {
   const [state, action] = useActionState(saveBirthday, {});
   return (
-    <form action={action} noValidate className="mt-7 max-w-[396px] space-y-5">
+    <form action={action} noValidate className="max-w-[396px] space-y-5">
       <TextField
         label="When were you born?"
         name="birthday"

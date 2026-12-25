@@ -2,7 +2,7 @@
 
 > Every moment matters. Preserve your life, one memory at a time.
 
-Status: Phase 1 (foundation) is implemented. Sections marked _planned_ describe agreed design, not existing code.
+Status: Phase 1 (foundation) and the web part of Phase 2 (UI foundation) are implemented. The Expo and Tauri skeletons of Phase 2 are not. Sections marked _planned_ describe agreed design, not existing code.
 
 ## 1. Overview
 
@@ -33,6 +33,7 @@ Principles:
 | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Desktop is Vite + Tauri, sharing `packages/ui`, rather than wrapping the Next.js app | Tauri needs static files. The web app relies on server features (cookie sessions, server actions) that a static export cannot provide. |
 | Figma "Paper & ink" palette, not the green and beige in the brief                    | The Figma file is the more specific source. Colours are tokens in `packages/ui/src/tokens.css`.                                        |
+| Night colours are ours; the theme is kept in a cookie                                | Figma has no dark design. With a cookie, the first HTML already has the right colours, so there is no flash.                           |
 | Client-generated UUIDs                                                               | A memory has its final identity offline, so retries cannot create duplicates.                                                          |
 | Soft deletes (`deleted_at`)                                                          | Other devices must learn about a deletion. Clients have no `DELETE` privilege.                                                         |
 | `date` columns and `YYYY-MM-DD` strings, never `Date` objects                        | Avoids a birthday moving by a day across timezones.                                                                                    |
@@ -148,9 +149,11 @@ A real home-screen widget, registered in the manifest as an `AppWidgetProvider` 
 ## 7. UI component hierarchy
 
 ```
-AppShell
-├─ IndexSidebar           Wordmark, NavItem, StickerTray
-├─ PageHeader             Eyebrow, Title, Subtitle, SearchButton, AddMemoryButton, ViewToggle
+(app)/layout
+├─ IndexNav               desktop sidebar
+├─ BottomNav              phones; collections are reached through Memories
+├─ Page                   header, board and footer; later SearchButton, AddMemoryButton, ViewToggle
+├─ MemoryLink, MemoryGrid MemoryCard wrapped in a link
 ├─ TimelineBoard          (Phase 4)
 │  ├─ InkAxis             YearTick, MonthTick, DayTick, TodayMarker
 │  ├─ IntervalLane        IntervalBar + resize handles
@@ -160,7 +163,7 @@ AppShell
 ├─ MemoryDetailPanel      view and edit form
 └─ StatusFooter           count, range, sync state
 
-Primitives (packages/ui): Button, TextField, Icon, Wordmark; later Sheet, Paper, Tape, Tag
+packages/ui: Button, TextField, Icon, Sticker, Wordmark, TapedPhoto, PaperNote, MemoryCard
 ```
 
 ## 8. Phases

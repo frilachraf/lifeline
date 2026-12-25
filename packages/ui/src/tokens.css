@@ -1,13 +1,17 @@
-/* Figma "07 / Paper & ink library". Every colour in Lifeline comes from here. */
+/* Figma "07 / Paper & ink library". Every colour in Lifeline comes from here.
+   Each value is light-dark(day, night). Figma only has the day values; the night
+   ones are ours. Which side applies follows `color-scheme`, set below. */
 @theme {
-  --color-ink: #171717;
-  --color-ink-soft: #5a5a5a;
-  --color-paper: #f6f6f6;
-  --color-sheet: #fdfdfd;
-  --color-rule: #cecece;
-  --color-tape: #d5d5d5;
+  --color-ink: light-dark(#171717, #ececec);
+  --color-ink-soft: light-dark(#5a5a5a, #ababab);
+  --color-paper: light-dark(#f6f6f6, #141414);
+  --color-sheet: light-dark(#fdfdfd, #1e1e1e);
+  --color-rule: light-dark(#cecece, #444444);
+  /* The current page in the index, and the chosen option in a group. */
+  --color-wash: light-dark(#eaeaea, #303030);
+  --color-tape: light-dark(#d5d5d5, #5c5c5c);
   /* Not in Figma, which has no error state. */
-  --color-alert: #9b2c22;
+  --color-alert: light-dark(#9b2c22, #f2a59b);
 
   /* Each app loads the fonts and sets these three variables. */
   --font-display: var(--font-fraunces), Georgia, serif;
@@ -17,7 +21,18 @@
   --radius-control: 4px;
   --radius-action: 5px;
   --radius-photo: 2px;
-  --shadow-paper: 2px 4px 7px 0 rgb(0 0 0 / 0.14);
+  --shadow-paper: 2px 4px 7px 0 light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.5));
+}
+
+/* No data-theme means "match the device". */
+:root {
+  color-scheme: light dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @utility font-display {

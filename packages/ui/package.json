@@ -15,6 +15,9 @@
   "scripts": {
     "typecheck": "tsc"
   },
+  "dependencies": {
+    "@lifeline/shared": "workspace:*"
+  },
   "peerDependencies": {
     "react": "^19.0.0"
   },

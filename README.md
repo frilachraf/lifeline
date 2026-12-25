@@ -4,7 +4,7 @@ A private digital archive of a whole life: memories, photographs and notes on on
 
 _Every moment matters. Preserve your life, one memory at a time._
 
-**Status:** Phase 1 of 7. The foundation and web sign-in work. There is no timeline, desktop app or Android app yet. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and phases.
+**Status:** Phase 2 of 7. The web app has sign-in, navigation, memory cards, a calendar, and light and dark modes. Adding memories, the horizontal timeline, the desktop app and the Android app are still to come. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and phases.
 
 ## Run it locally
 

@@ -2,7 +2,7 @@
 
 > Every moment matters. Preserve your life, one memory at a time.
 
-Status: Phase 1 (foundation) and the web part of Phase 2 (UI foundation) are implemented. The Expo and Tauri skeletons of Phase 2 are not. Sections marked _planned_ describe agreed design, not existing code.
+Status: Phase 1 (foundation), the web part of Phase 2 (UI foundation) and Phase 3 (memories) are implemented. The Expo and Tauri skeletons of Phase 2 are not. Sections marked _planned_ describe agreed design, not existing code.
 
 ## 1. Overview
 
@@ -79,6 +79,17 @@ Every synced table also has `edited_at` (client clock, when the person made the 
 **Same-owner integrity.** Child tables use composite foreign keys such as `(memory_id, user_id) → memories (id, user_id)`. A row cannot reference another user's memory even if a policy were wrong.
 
 **Security.** RLS is enabled on every table with `auth.uid() = user_id` policies for `authenticated`; `anon` has no table privileges. Files are in a private bucket under `{user_id}/{memory_id}/{attachment_id}.{ext}`, and Storage policies compare the first folder with `auth.uid()`. Frontends only use the publishable key.
+
+### Saving memories
+
+- Every read and write goes through `MemoryRepository` in `packages/database`. Pages read with it on the server. Changes are made in the browser and go straight to Supabase, so a 50 MB video does not pass through the web server.
+- A new memory keeps one id for as long as the form is open, so pressing Save again after a lost connection finishes the same memory.
+- An edit is saved only if the memory is still at the `revision` that was opened. Otherwise the person is told, and nothing is overwritten.
+- A file is uploaded before its row is written. An interrupted upload leaves no memory pointing at a missing photograph.
+- The browser makes a small preview (`preview_path`, at most 900 px) of each photo, or of the first frame of a video. Cards show previews and the memory page links to the original.
+- `/media/{path}` checks the session and redirects to a signed link that lasts one hour.
+- Deleting a memory hides it and keeps its files, so it can be undone. Removing one photograph from a memory deletes the file for good.
+- HEIC photos are refused on the web, because browsers cannot show them.
 
 ## 4. Offline synchronization (_Phase 5; the schema already supports it_)
 

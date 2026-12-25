@@ -1,13 +1,24 @@
 import { formatLocalDate, type LocalDate, toEpochDay } from "./local-date";
 import type { Memory } from "./memory";
+import { firstDayOf, lastDayOf, type YearMonth } from "./month";
 
 // How a memory is described on screen, shared by every app.
 
+const UNTITLED: Record<Memory["type"], string> = {
+  event: "Untitled memory",
+  period: "Untitled period",
+  note: "Untitled note",
+  photo: "Photograph",
+  video: "Video",
+  sticker: "Sticker",
+  milestone: "Untitled milestone",
+};
+
 /** A title is optional, so fall back to the first line of the description. */
-export function memoryTitle(memory: Pick<Memory, "title" | "description">): string {
+export function memoryTitle(memory: Pick<Memory, "title" | "description" | "type">): string {
   if (memory.title) return memory.title;
   const firstLine = memory.description.trim().split("\n", 1)[0] ?? "";
-  if (!firstLine) return "Untitled memory";
+  if (!firstLine) return UNTITLED[memory.type];
   const characters = Array.from(firstLine);
   return characters.length > 60 ? `${characters.slice(0, 60).join("").trimEnd()}…` : firstLine;
 }
@@ -28,7 +39,19 @@ export function memoryDates(
     ...(datePrecision !== "year" && { month: "long" }),
     ...(datePrecision === "day" && { day: "numeric" }),
   });
-  return format.formatRange(toEpochDay(startDate) * 86_400_000, toEpochDay(endDate) * 86_400_000);
+  return evenDash(
+    format.formatRange(toEpochDay(startDate) * 86_400_000, toEpochDay(endDate) * 86_400_000),
+  );
+}
+
+/**
+ * Browsers and Node put different spaces around the dash. The server and the
+ * page must write the same text, so: "2010–2016", but "May – June 2016".
+ */
+function evenDash(range: string): string {
+  const [start = "", end] = range.split(/\s*–\s*/);
+  if (end === undefined) return range;
+  return /^\d+$/.test(start) ? `${start}–${end}` : `${start} – ${end}`;
 }
 
 /** Groups memories by the year they started, keeping the order they came in. */
@@ -41,6 +64,15 @@ export function groupByYear(memories: Memory[]): { year: string; memories: Memor
     else groups.set(year, [memory]);
   }
   return Array.from(groups, ([year, items]) => ({ year, memories: items }));
+}
+
+/** Whether a memory touches this month. Ones known only by year never do. */
+export function happenedInMonth(memory: Memory, month: YearMonth): boolean {
+  if (memory.datePrecision === "year") return false;
+  return (
+    memory.startDate <= lastDayOf(month) &&
+    (memory.endDate ?? memory.startDate) >= firstDayOf(month)
+  );
 }
 
 /** Whether a memory belongs on this exact day. Approximate dates never do. */

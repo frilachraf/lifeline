@@ -2,7 +2,7 @@ import { formatLocalDate } from "@lifeline/shared";
 import { Button } from "@lifeline/ui";
 import type { Metadata } from "next";
 import { Page } from "@/components/page";
-import { getProfile } from "@/lib/memories";
+import { getProfile } from "@/lib/repository";
 import { getTheme, type Theme } from "@/lib/theme";
 import { saveTheme, signOut } from "../actions";
 

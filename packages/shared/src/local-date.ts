@@ -51,6 +51,20 @@ export function addDays(date: LocalDate, days: number): LocalDate {
   return fromEpochDay(toEpochDay(date) + days);
 }
 
+/** The first day of the date's month or year. A day is its own start. */
+export function startOfUnit(date: LocalDate, unit: DatePrecision): LocalDate {
+  if (unit === "day") return date;
+  return parseLocalDate(unit === "month" ? `${date.slice(0, 7)}-01` : `${date.slice(0, 4)}-01-01`);
+}
+
+/** The last day of the date's month or year. A day is its own end. */
+export function endOfUnit(date: LocalDate, unit: DatePrecision): LocalDate {
+  if (unit === "day") return date;
+  if (unit === "year") return parseLocalDate(`${date.slice(0, 4)}-12-31`);
+  // 31 days after the 1st is always in the next month.
+  return addDays(startOfUnit(addDays(startOfUnit(date, "month"), 31), "month"), -1);
+}
+
 /** Days from `a` to `b`; negative when `b` is earlier. */
 export function daysBetween(a: LocalDate, b: LocalDate): number {
   return toEpochDay(b) - toEpochDay(a);

@@ -9,17 +9,15 @@ interface Item {
   href: Route;
   label: string;
   icon: IconName;
-  /** Shorter name for the phone bar. Items without one are not in it. */
-  short?: string;
 }
 
 const ITEMS: Item[] = [
-  { href: "/", label: "My timeline", icon: "timeline", short: "Timeline" },
-  { href: "/calendar", label: "Calendar", icon: "calendar", short: "Calendar" },
-  { href: "/memories", label: "Memories", icon: "notebook", short: "Memories" },
-  { href: "/photos", label: "Photo archive", icon: "photo", short: "Photos" },
+  { href: "/", label: "My timeline", icon: "timeline" },
+  { href: "/calendar", label: "Calendar", icon: "calendar" },
+  { href: "/memories", label: "Memories", icon: "notebook" },
+  { href: "/photos", label: "Photo archive", icon: "photo" },
   { href: "/collections", label: "Collections", icon: "folder" },
-  { href: "/settings", label: "Settings", icon: "settings", short: "Settings" },
+  { href: "/settings", label: "Settings", icon: "settings" },
 ];
 
 function useCurrent() {
@@ -51,7 +49,15 @@ export function IndexNav() {
   );
 }
 
-/** The bar along the bottom of a phone. */
+const BAR_ITEMS: Item[] = [
+  { href: "/", label: "Timeline", icon: "timeline" },
+  { href: "/calendar", label: "Calendar", icon: "calendar" },
+  { href: "/memories/new", label: "Add memory", icon: "plus" },
+  { href: "/photos", label: "Gallery", icon: "photo" },
+  { href: "/settings", label: "Settings", icon: "settings" },
+];
+
+/** The bar along the bottom of a phone, with the "+" from Figma in the middle. */
 export function BottomNav() {
   const isCurrent = useCurrent();
   return (
@@ -60,21 +66,28 @@ export function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-10 border-t border-rule bg-sheet pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul className="mx-auto flex max-w-lg">
-        {ITEMS.map(
-          ({ href, icon, short }) =>
-            short && (
-              <li key={href} className="flex-1">
-                <Link
-                  href={href}
-                  aria-current={isCurrent(href) ? "page" : undefined}
-                  className="flex h-16 flex-col items-center justify-center gap-1 text-xs text-ink-soft aria-[current]:font-bold aria-[current]:text-ink"
-                >
-                  <Icon name={icon} size={21} />
-                  {short}
-                </Link>
-              </li>
-            ),
-        )}
+        {BAR_ITEMS.map(({ href, icon, label }) => (
+          <li key={href} className="flex-1">
+            {href === "/memories/new" ? (
+              <Link
+                href={href}
+                aria-label={label}
+                className="mx-auto -mt-4 grid size-[55px] place-items-center rounded-full bg-ink text-sheet shadow-paper"
+              >
+                <Icon name={icon} size={26} />
+              </Link>
+            ) : (
+              <Link
+                href={href}
+                aria-current={isCurrent(href) ? "page" : undefined}
+                className="flex h-16 flex-col items-center justify-center gap-1 text-xs text-ink-soft aria-[current]:font-bold aria-[current]:text-ink"
+              >
+                <Icon name={icon} size={21} />
+                {label}
+              </Link>
+            )}
+          </li>
+        ))}
       </ul>
     </nav>
   );

@@ -2,6 +2,7 @@ import {
   addMonths,
   firstDayOf,
   formatLocalDate,
+  happenedInMonth,
   happenedOn,
   isLocalDate,
   type LocalDate,
@@ -17,7 +18,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { z } from "zod";
 import { Page } from "@/components/page";
-import { getProfile, listMemoriesInMonth } from "@/lib/memories";
+import { getProfile, getRepository } from "@/lib/repository";
 
 export const metadata: Metadata = { title: "Calendar" };
 
@@ -42,7 +43,8 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
       ? params.day
       : null;
 
-  const [profile, memories] = await Promise.all([getProfile(), listMemoriesInMonth(month)]);
+  const [profile, all] = await Promise.all([getProfile(), (await getRepository()).list()]);
+  const memories = all.filter((memory) => happenedInMonth(memory, month)).reverse();
   const listed = day ? memories.filter((memory) => happenedOn(memory, day)) : memories;
   const monthName = formatLocalDate(firstDayOf(month), "month");
 

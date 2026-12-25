@@ -8,6 +8,8 @@ const baseURL = "http://localhost:3100";
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
+  // More browsers than this at once make video decoding too slow to test.
+  workers: 6,
   use: {
     baseURL,
     channel: process.env.E2E_BROWSER ?? "msedge",

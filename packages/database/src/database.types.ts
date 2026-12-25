@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "attachments": {
                   Row: {
-                    "created_at": string,"deleted_at": string | null,"edited_at": string,"file_name": string,"file_path": string,"file_size": number,"file_type": string,"id": string,"memory_id": string,"revision": number,"updated_at": string,"uploaded_at": string | null,"user_id": string
+                    "created_at": string,"deleted_at": string | null,"edited_at": string,"file_name": string,"file_path": string,"file_size": number,"file_type": string,"id": string,"memory_id": string,"preview_path": string | null,"revision": number,"updated_at": string,"uploaded_at": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"deleted_at"?: string | null,"edited_at"?: string,"file_name": string,"file_path": string,"file_size": number,"file_type": string,"id"?: string,"memory_id": string,"revision"?: number,"updated_at"?: string,"uploaded_at"?: string | null,"user_id"?: string
+                    "created_at"?: string,"deleted_at"?: string | null,"edited_at"?: string,"file_name": string,"file_path": string,"file_size": number,"file_type": string,"id"?: string,"memory_id": string,"preview_path"?: string | null,"revision"?: number,"updated_at"?: string,"uploaded_at"?: string | null,"user_id"?: string
                   }
                   Update: {
-                    "created_at"?: string,"deleted_at"?: string | null,"edited_at"?: string,"file_name"?: string,"file_path"?: string,"file_size"?: number,"file_type"?: string,"id"?: string,"memory_id"?: string,"revision"?: number,"updated_at"?: string,"uploaded_at"?: string | null,"user_id"?: string
+                    "created_at"?: string,"deleted_at"?: string | null,"edited_at"?: string,"file_name"?: string,"file_path"?: string,"file_size"?: number,"file_type"?: string,"id"?: string,"memory_id"?: string,"preview_path"?: string | null,"revision"?: number,"updated_at"?: string,"uploaded_at"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {

@@ -1,6 +1,14 @@
 import { expect, type Page, test } from "@playwright/test";
 
-const PAGES = ["/", "/calendar", "/memories", "/photos", "/collections", "/settings"];
+const PAGES = [
+  "/",
+  "/calendar",
+  "/memories",
+  "/memories/new",
+  "/photos",
+  "/collections",
+  "/settings",
+];
 
 // The seeded demo account, whose memories are the ones in the Figma prototype.
 test.beforeEach(async ({ page }) => {
@@ -24,7 +32,7 @@ test("the timeline lists memories newest first and opens them", async ({ page })
   await expect(page.getByText("9 June 2017")).toBeVisible();
   await page.getByRole("link", { name: "Away from home" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Away from home" })).toBeVisible();
-  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(3);
+  await expect(page.getByText("3 of 10 memories.")).toBeVisible();
 });
 
 test("the index marks the current page", async ({ page }) => {

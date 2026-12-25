@@ -1,25 +1,21 @@
 import { memoryDates, memoryTitle } from "@lifeline/shared";
-import { Icon, MemoryCard } from "@lifeline/ui";
+import { Icon } from "@lifeline/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cache } from "react";
-import { getMemory, listCollections } from "@/lib/memories";
-
-const loadMemory = cache(getMemory);
+import { MemoryActions } from "@/components/memory-actions";
+import { MemoryDetails } from "@/components/memory-details";
+import { findMemory, getRepository } from "@/lib/repository";
 
 export async function generateMetadata({ params }: PageProps<"/memories/[id]">): Promise<Metadata> {
-  const memory = await loadMemory((await params).id);
+  const memory = await findMemory((await params).id);
   return { title: memory ? memoryTitle(memory) : "Not found" };
 }
 
 export default async function MemoryPage({ params }: PageProps<"/memories/[id]">) {
-  const memory = await loadMemory((await params).id);
+  const memory = await findMemory((await params).id);
   if (!memory) notFound();
-  const collection = memory.categoryId
-    ? (await listCollections()).find(({ id }) => id === memory.categoryId)
-    : undefined;
-  const isPhoto = memory.type === "photo" || memory.type === "video";
+  const collections = memory.categoryId ? await (await getRepository()).listCollections() : [];
 
   return (
     <main id="content" className="flex-1 px-[22px] py-4 lg:bg-paper lg:px-10 lg:py-9">
@@ -38,27 +34,11 @@ export default async function MemoryPage({ params }: PageProps<"/memories/[id]">
           <Icon name="calendar" size={18} />
           {memoryDates(memory)}
         </p>
-        {memory.isFavorite && (
-          <p className="mt-3 flex items-center gap-2.5 text-sm">
-            <Icon name="heart" size={18} />
-            Favourite
-          </p>
-        )}
-        {isPhoto && <MemoryCard memory={{ ...memory, isFavorite: false }} className="mt-9" />}
-        {memory.description && (
-          <p className="mt-7 leading-relaxed break-words whitespace-pre-wrap">
-            {memory.description}
-          </p>
-        )}
-        {collection && (
-          <Link
-            href={{ pathname: "/memories", query: { collection: collection.id } }}
-            className="mt-8 flex min-h-11 items-center gap-2.5 border-t border-rule pt-4 text-sm hover:underline"
-          >
-            <Icon name="folder" size={18} />
-            {collection.name}
-          </Link>
-        )}
+        <MemoryDetails
+          memory={memory}
+          collection={collections.find(({ id }) => id === memory.categoryId)}
+        />
+        <MemoryActions memory={memory} />
       </article>
     </main>
   );

@@ -2,6 +2,7 @@ import { Icon, Sticker, Wordmark } from "@lifeline/ui";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BottomNav, IndexNav } from "@/components/navigation";
+import { SearchLink } from "@/components/page";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
@@ -29,10 +30,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </p>
       </aside>
       <div className="flex min-h-dvh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
-        <Link href="/" className="flex items-center gap-3 self-start px-[22px] pt-4 pb-1 lg:hidden">
-          <Icon name="notebook" />
-          <span className="font-hand text-[37px] leading-none">lifeline.</span>
-        </Link>
+        <div className="flex items-center justify-between pt-4 pr-2.5 pb-1 pl-[22px] lg:hidden">
+          <Link href="/" className="flex items-center gap-3">
+            <Icon name="notebook" />
+            <span className="font-hand text-[37px] leading-none">lifeline.</span>
+          </Link>
+          <SearchLink />
+        </div>
         {children}
       </div>
       <BottomNav />

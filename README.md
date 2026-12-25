@@ -4,7 +4,7 @@ A private digital archive of a whole life: memories, photographs and notes on on
 
 _Every moment matters. Preserve your life, one memory at a time._
 
-**Status:** Phase 2 of 7. The web app has sign-in, navigation, memory cards, a calendar, and light and dark modes. Adding memories, the horizontal timeline, the desktop app and the Android app are still to come. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and phases.
+**Status:** Phase 3 of 7. In the web app you can add, edit, search, duplicate and delete memories with photographs, videos, collections and tags. The horizontal timeline, offline use, the desktop app and the Android app are still to come. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and phases.
 
 ## Run it locally
 
@@ -33,6 +33,7 @@ Open http://localhost:3000 and create an account, or use the demo account: `demo
 | `pnpm test:integration`            | Database, security and Storage tests against local Supabase   |
 | `pnpm build`, then `pnpm test:e2e` | Browser tests, using Microsoft Edge                           |
 | `pnpm db:reset`                    | Recreate the **local** database from migrations and seed data |
+| `pnpm exec supabase migration up`  | Apply new migrations and keep the local data                  |
 | `pnpm db:types`                    | Regenerate `database.types.ts` after changing the schema      |
 | `pnpm db:stop`                     | Stop local Supabase                                           |
 

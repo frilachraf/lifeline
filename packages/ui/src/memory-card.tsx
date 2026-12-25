@@ -1,6 +1,6 @@
 import { type Memory, memoryTitle } from "@lifeline/shared";
 import type { ReactNode } from "react";
-import { Icon, STICKER_NAMES, type StickerName } from "./marks";
+import { Icon, STICKER_NAMES, Sticker, type StickerName } from "./marks";
 import { PaperNote, TapedPhoto } from "./paper";
 
 const TILTS = ["-rotate-2", "rotate-1", "-rotate-1", "rotate-2"];
@@ -12,7 +12,7 @@ function tiltOf(id: string): string {
   return TILTS[sum % TILTS.length] ?? "";
 }
 
-function stickerOf(memory: Memory): StickerName | undefined {
+export function stickerOf(memory: Memory): StickerName | undefined {
   const chosen = STICKER_NAMES.find((name) => name === memory.metadata.sticker);
   return chosen ?? (memory.type === "milestone" ? "star" : undefined);
 }
@@ -32,10 +32,17 @@ export function MemoryCard({
   className?: string;
 }) {
   const title = memoryTitle(memory);
-  const isPhoto = photo !== undefined || memory.type === "photo" || memory.type === "video";
+  const isPhoto = Boolean(photo) || memory.type === "photo" || memory.type === "video";
   return (
     <div className={`relative ${tiltOf(memory.id)} ${className}`}>
-      {isPhoto ? (
+      {memory.type === "sticker" && !isPhoto ? (
+        <div className="flex flex-col items-center gap-1 py-2 text-center font-hand">
+          <Sticker name={stickerOf(memory) ?? "spark"} size={72} />
+          <span className={memory.title ? "text-xl leading-tight break-words" : "sr-only"}>
+            {title}
+          </span>
+        </div>
+      ) : isPhoto ? (
         <TapedPhoto caption={title}>{photo ?? <BlankPrint />}</TapedPhoto>
       ) : (
         <PaperNote title={title} sticker={stickerOf(memory)}>

@@ -1,7 +1,7 @@
 import { groupByYear } from "@lifeline/shared";
 import { MemoryLink } from "@/components/memory-link";
 import { EmptyPage, Page } from "@/components/page";
-import { getProfile, listMemories } from "@/lib/memories";
+import { getProfile, getRepository } from "@/lib/repository";
 import { BirthdayForm } from "./birthday-form";
 
 export default async function TimelinePage() {
@@ -17,7 +17,7 @@ export default async function TimelinePage() {
     );
   }
 
-  const memories = await listMemories();
+  const memories = await (await getRepository()).list();
   const years = groupByYear(memories);
   const span = [years.at(-1)?.year, years[0]?.year].filter(Boolean);
   return (
@@ -33,7 +33,7 @@ export default async function TimelinePage() {
     >
       {years.length === 0 ? (
         <EmptyPage title="The first page is still blank">
-          Your memories will appear here, newest first.
+          Add your first memory, however small. It will appear here.
         </EmptyPage>
       ) : (
         <>

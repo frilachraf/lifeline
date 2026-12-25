@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="cup" clip-path="url(#clip0_0_8)">
+<path id="Vector" d="M32 18V16H8V30C8 38 32 38 32 30M32 18V30M32 18H38C48 20 42 32 32 30M4 42H42M14 10C10 6 18 4 14 0M24 10C20 6 28 4 24 0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke="#171717"/>
+</g>
+<defs>
+<clipPath id="clip0_0_8">
+<rect width="48" height="48" fill="white"/>
+</clipPath>
+</defs>
+</svg>

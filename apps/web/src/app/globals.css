@@ -1,0 +1,17 @@
+@import "tailwindcss";
+@import "@lifeline/ui/tokens.css";
+@source "../../../../packages/ui/src";
+
+@layer base {
+  html {
+    background: var(--color-sheet);
+  }
+  body {
+    font-family: var(--font-body);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}

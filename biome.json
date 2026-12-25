@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": ["**", "!packages/database/src/database.types.ts", "!supabase", "!**/*.svg"]
+  },
+  "formatter": { "indentStyle": "space", "lineWidth": 100 },
+  "css": { "parser": { "tailwindDirectives": true } },
+  "linter": {
+    "domains": { "react": "recommended", "next": "recommended" },
+    "rules": { "correctness": { "noUnusedImports": "error", "noUnusedVariables": "error" } }
+  }
+}

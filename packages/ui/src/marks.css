@@ -1,0 +1,88 @@
+/* Icons and stickers exported from Figma. Drawn as masks so they take the
+   current text colour. Used through <Icon> and <Sticker>. */
+.mark {
+  display: inline-block;
+  flex-shrink: 0;
+  background-color: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+.mark-icon-calendar {
+  mask-image: url("../assets/icons/calendar.svg");
+}
+.mark-icon-camera {
+  mask-image: url("../assets/icons/camera.svg");
+}
+.mark-icon-clip {
+  mask-image: url("../assets/icons/clip.svg");
+}
+.mark-icon-clock {
+  mask-image: url("../assets/icons/clock.svg");
+}
+.mark-icon-close {
+  mask-image: url("../assets/icons/close.svg");
+}
+.mark-icon-folder {
+  mask-image: url("../assets/icons/folder.svg");
+}
+.mark-icon-grid {
+  mask-image: url("../assets/icons/grid.svg");
+}
+.mark-icon-heart {
+  mask-image: url("../assets/icons/heart.svg");
+}
+.mark-icon-left {
+  mask-image: url("../assets/icons/left.svg");
+}
+.mark-icon-minus {
+  mask-image: url("../assets/icons/minus.svg");
+}
+.mark-icon-notebook {
+  mask-image: url("../assets/icons/notebook.svg");
+}
+.mark-icon-pencil {
+  mask-image: url("../assets/icons/pencil.svg");
+}
+.mark-icon-photo {
+  mask-image: url("../assets/icons/photo.svg");
+}
+.mark-icon-pin {
+  mask-image: url("../assets/icons/pin.svg");
+}
+.mark-icon-plus {
+  mask-image: url("../assets/icons/plus.svg");
+}
+.mark-icon-right {
+  mask-image: url("../assets/icons/right.svg");
+}
+.mark-icon-search {
+  mask-image: url("../assets/icons/search.svg");
+}
+.mark-icon-settings {
+  mask-image: url("../assets/icons/settings.svg");
+}
+.mark-icon-star {
+  mask-image: url("../assets/icons/star.svg");
+}
+.mark-icon-timeline {
+  mask-image: url("../assets/icons/timeline.svg");
+}
+.mark-sticker-cup {
+  mask-image: url("../assets/stickers/cup.svg");
+}
+.mark-sticker-heart {
+  mask-image: url("../assets/stickers/heart.svg");
+}
+.mark-sticker-loop {
+  mask-image: url("../assets/stickers/loop.svg");
+}
+.mark-sticker-mountain {
+  mask-image: url("../assets/stickers/mountain.svg");
+}
+.mark-sticker-spark {
+  mask-image: url("../assets/stickers/spark.svg");
+}
+.mark-sticker-star {
+  mask-image: url("../assets/stickers/star.svg");
+}

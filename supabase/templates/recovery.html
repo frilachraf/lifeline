@@ -1,0 +1,8 @@
+<div style="font-family: Georgia, serif; color: #171717; max-width: 440px; margin: 0 auto; padding: 32px 24px">
+  <p style="font-size: 26px; margin: 0 0 16px">Reset your password</p>
+  <p style="font-family: Arial, sans-serif; font-size: 15px; line-height: 1.6">Use this link to choose a new Lifeline password. If you did not ask for it, you can ignore this email.</p>
+  <p style="margin: 28px 0">
+    <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password"
+       style="background: #171717; color: #fdfdfd; font-family: Arial, sans-serif; font-size: 15px; font-weight: bold; padding: 14px 22px; border-radius: 5px; text-decoration: none">Choose a new password</a>
+  </p>
+</div>

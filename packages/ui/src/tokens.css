@@ -1,0 +1,27 @@
+/* Figma "07 / Paper & ink library". Every colour in Lifeline comes from here. */
+@theme {
+  --color-ink: #171717;
+  --color-ink-soft: #5a5a5a;
+  --color-paper: #f6f6f6;
+  --color-sheet: #fdfdfd;
+  --color-rule: #cecece;
+  --color-tape: #d5d5d5;
+  /* Not in Figma, which has no error state. */
+  --color-alert: #9b2c22;
+
+  /* Each app loads the fonts and sets these three variables. */
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-body: var(--font-dm-sans), system-ui, sans-serif;
+  --font-hand: var(--font-caveat), cursive;
+
+  --radius-control: 4px;
+  --radius-action: 5px;
+  --radius-photo: 2px;
+  --shadow-paper: 2px 4px 7px 0 rgb(0 0 0 / 0.14);
+}
+
+@utility font-display {
+  font-variation-settings:
+    "SOFT" 0,
+    "WONK" 1;
+}

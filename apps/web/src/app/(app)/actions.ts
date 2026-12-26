@@ -1,6 +1,6 @@
 "use server";
 
-import { birthdaySchema } from "@lifeline/shared";
+import { birthdaySchema, type LocalDate } from "@lifeline/shared";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -35,6 +35,23 @@ export async function saveBirthday(_: FormState, formData: FormData): Promise<Fo
   }
   revalidatePath("/");
   return { done: true };
+}
+
+/** Name and birthday, from the settings page. Throws when nothing was saved. */
+export async function saveProfile(input: { fullName: string; birthday: LocalDate }): Promise<void> {
+  const { fullName, birthday } = z
+    .object({ fullName: z.string().trim().max(120), birthday: birthdaySchema })
+    .parse(input);
+  const userId = await getUserId();
+  if (!userId) redirect("/login");
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ full_name: fullName, birthday })
+    .eq("id", userId)
+    .select("id");
+  if (error || data.length === 0) throw new Error(`Saving the profile failed: ${error?.code}`);
+  revalidatePath("/", "layout");
 }
 
 export async function saveTheme(formData: FormData) {

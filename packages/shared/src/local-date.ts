@@ -88,3 +88,13 @@ export const localDateSchema = z
   .string()
   .refine(isLocalDate, { error: "Enter a valid date." })
   .transform((value) => value as LocalDate);
+
+/** A moment in the reader's own time zone, such as "26 Dec, 14:05". */
+export function formatDateTime(moment: string, locale = "en-GB"): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(moment));
+}

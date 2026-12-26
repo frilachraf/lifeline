@@ -1,4 +1,5 @@
 export * from "./app-shell";
+export * from "./backup-section";
 export * from "./calendar-screen";
 export * from "./collection-manager";
 export * from "./confirm-dialog";
@@ -16,6 +17,7 @@ export * from "./memory-screens";
 export * from "./page";
 export * from "./params";
 export * from "./platform";
+export * from "./profile-form";
 export * from "./queries";
 export * from "./timeline-index";
 export * from "./timeline-screen";

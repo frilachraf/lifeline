@@ -1,10 +1,9 @@
-import { Page } from "@lifeline/features";
-import { formatLocalDate } from "@lifeline/shared";
+import { BackupSection, Page, ProfileForm } from "@lifeline/features";
 import { Button } from "@lifeline/ui";
 import type { Metadata } from "next";
 import { getProfile } from "@/lib/repository";
 import { getTheme, type Theme } from "@/lib/theme";
-import { saveTheme, signOut } from "../actions";
+import { saveProfile, saveTheme, signOut } from "../actions";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -46,13 +45,21 @@ export default async function SettingsPage() {
           <h2 id="account" className="font-display text-2xl">
             You
           </h2>
-          <dl className="mt-3 divide-y divide-rule border-y border-rule text-[15px]">
-            <Detail label="Name">{profile.fullName || "Not set"}</Detail>
-            <Detail label="Your story begins">
-              {profile.birthday ? formatLocalDate(profile.birthday) : "Not set"}
-            </Detail>
-          </dl>
-          <form action={signOut} className="mt-6">
+          <div className="mt-4">
+            <ProfileForm
+              fullName={profile.fullName}
+              birthday={profile.birthday}
+              submitLabel="Save"
+              onSave={saveProfile}
+            />
+          </div>
+        </section>
+        <BackupSection profile={{ fullName: profile.fullName, birthday: profile.birthday }} />
+        <section aria-labelledby="session">
+          <h2 id="session" className="font-display text-2xl">
+            Account
+          </h2>
+          <form action={signOut} className="mt-4">
             <Button type="submit" variant="outline">
               Sign out
             </Button>
@@ -60,16 +67,5 @@ export default async function SettingsPage() {
         </section>
       </div>
     </Page>
-  );
-}
-
-function Detail({ label, children }: { label: string; children: string }) {
-  return (
-    <div className="flex items-baseline gap-4 py-3">
-      <dt>{label}</dt>
-      <dd className="ml-auto min-w-0 text-right font-hand text-[22px] leading-tight break-words">
-        {children}
-      </dd>
-    </div>
   );
 }

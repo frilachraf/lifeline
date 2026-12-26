@@ -1,0 +1,55 @@
+name: Windows app
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/desktop.yml"
+      - "apps/desktop/**"
+      - "packages/**"
+      - "pnpm-lock.yaml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      # Optional repository variables that fill in the sign-in form. Both are public.
+      VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+      # Builds the window's contents too, which the Rust code includes.
+      - run: pnpm --filter @lifeline/desktop build:desktop
+      - run: cargo test --release
+        working-directory: apps/desktop/src-tauri
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lifeline-windows
+          path: |
+            apps/desktop/src-tauri/target/release/lifeline.exe
+            apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 30
+      # Keep this file in the repository, so that every build uses the same versions.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cargo-lock
+          path: apps/desktop/src-tauri/Cargo.lock
+          retention-days: 7

@@ -1,0 +1,28 @@
+@import "tailwindcss";
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/caveat";
+@import "@lifeline/ui/tokens.css";
+@import "@lifeline/ui/marks.css";
+@source "../../../packages/ui/src";
+@source "../../../packages/features/src";
+
+:root {
+  --font-fraunces: "Fraunces Variable";
+  --font-dm-sans: "DM Sans Variable";
+  --font-caveat: "Caveat Variable";
+}
+
+@layer base {
+  html {
+    background: var(--color-sheet);
+  }
+  body {
+    font-family: var(--font-body);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}

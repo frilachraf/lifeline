@@ -1,12 +1,12 @@
 appId: app.lifeline.archive
 ---
-# Centred, because the "+" of the bar lies over the edge of the page.
 - launchApp
 - tapOn: "Settings"
 - scrollUntilVisible:
     element: "Save a backup"
     direction: DOWN
-    centerElement: true
+# To the end of the page, clear of the "+" of the bar.
+- scroll
 - tapOn: "Save a backup"
 # Android asks where it should go.
 - extendedWaitUntil:

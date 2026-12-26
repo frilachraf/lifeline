@@ -4,9 +4,11 @@ appId: app.lifeline.archive
 - launchApp:
     stopApp: false
 - tapOn: "Timeline"
-- extendedWaitUntil:
-    visible: "Offline.*"
-    timeout: 30000
+# At the top of the page, which can still be scrolled down.
+- scrollUntilVisible:
+    element: "Offline.*"
+    direction: UP
+    timeout: 45000
 - tapOn: "Add memory"
 - tapOn: "Description"
 - inputText: "Written in the tunnel"

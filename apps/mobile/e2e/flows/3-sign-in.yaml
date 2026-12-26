@@ -1,5 +1,6 @@
 appId: app.lifeline.archive
 ---
+# Centred, because the "+" of the bar lies over the edge of the page.
 # What was written without an account goes to the account.
 - launchApp
 - tapOn: "Settings"
@@ -11,12 +12,14 @@ appId: app.lifeline.archive
 - scrollUntilVisible:
     element: "Server address"
     direction: DOWN
+    centerElement: true
 - tapOn: "Server address"
 - inputText: ${TEST_URL}
 - hideKeyboard
 - scrollUntilVisible:
     element: "Publishable key"
     direction: DOWN
+    centerElement: true
 - tapOn: "Publishable key"
 - inputText: ${TEST_KEY}
 - hideKeyboard
@@ -24,6 +27,7 @@ appId: app.lifeline.archive
     element:
       text: "Sign in"
     direction: DOWN
+    centerElement: true
 - tapOn: "Sign in"
 - extendedWaitUntil:
     visible: "Everything is synced"

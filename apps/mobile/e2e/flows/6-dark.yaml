@@ -1,10 +1,12 @@
 appId: app.lifeline.archive
 ---
+# Centred, because the "+" of the bar lies over the edge of the page.
 - launchApp
 - tapOn: "Settings"
 - scrollUntilVisible:
     element: "Dark"
     direction: DOWN
+    centerElement: true
 - tapOn: "Dark"
 - takeScreenshot: 16-dark-settings
 - tapOn: "Timeline"

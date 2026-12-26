@@ -1,10 +1,12 @@
 appId: app.lifeline.archive
 ---
+# Centred, because the "+" of the bar lies over the edge of the page.
 - launchApp
 - tapOn: "Settings"
 - scrollUntilVisible:
     element: "Put the widget on my home screen"
     direction: DOWN
+    centerElement: true
 - tapOn: "Put the widget on my home screen"
 - extendedWaitUntil:
     visible: "Add to home screen|Add automatically|ADD AUTOMATICALLY"

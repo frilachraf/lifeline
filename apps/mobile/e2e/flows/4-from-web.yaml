@@ -1,15 +1,18 @@
 appId: app.lifeline.archive
 ---
+# Centred, because the "+" of the bar lies over the edge of the page.
 - launchApp:
     stopApp: false
 - tapOn: "Settings"
 - scrollUntilVisible:
     element: "Sync now"
     direction: DOWN
+    centerElement: true
 - tapOn: "Sync now"
 - tapOn: "Timeline"
 - scrollUntilVisible:
     element: "Written on the website.*"
     direction: DOWN
+    centerElement: true
     timeout: 45000
 - takeScreenshot: 14-from-web

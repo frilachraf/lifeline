@@ -1,5 +1,6 @@
 appId: app.lifeline.archive
 ---
+# Centred, because the "+" of the bar lies over the edge of the page.
 # As on a new phone.
 - launchApp:
     clearState: true
@@ -10,7 +11,6 @@ appId: app.lifeline.archive
 - scrollUntilVisible:
     element: "Restore a backup"
     direction: DOWN
-    # Otherwise it can stop underneath the "+" of the bar.
     centerElement: true
 - tapOn: "Restore a backup"
 - extendedWaitUntil:
@@ -26,4 +26,5 @@ appId: app.lifeline.archive
 - scrollUntilVisible:
     element: "Winter sea.*favourite.*1 file"
     direction: DOWN
+    centerElement: true
 - takeScreenshot: 21-restored-timeline

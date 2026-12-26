@@ -9,11 +9,22 @@ appId: app.lifeline.archive
 - tapOn: "Password"
 - inputText: ${TEST_PASSWORD}
 - hideKeyboard
+# A build that knows the real server hides these fields. The test has its own server.
+- scrollUntilVisible:
+    element: "Server address|Use another server"
+    direction: DOWN
+    centerElement: true
+- runFlow:
+    when:
+      visible: "Use another server"
+    commands:
+      - tapOn: "Use another server"
 - scrollUntilVisible:
     element: "Server address"
     direction: DOWN
     centerElement: true
 - tapOn: "Server address"
+- eraseText: 100
 - inputText: ${TEST_URL}
 - hideKeyboard
 - scrollUntilVisible:
@@ -21,6 +32,7 @@ appId: app.lifeline.archive
     direction: DOWN
     centerElement: true
 - tapOn: "Publishable key"
+- eraseText: 100
 - inputText: ${TEST_KEY}
 - hideKeyboard
 - scrollUntilVisible:

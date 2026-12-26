@@ -6,10 +6,10 @@ import {
   isFiltering,
   MEMORY_TYPES,
   type Memory,
+  TYPE_LABELS,
   tagsIn,
 } from "@lifeline/shared";
 import { Button, SelectField, TextField } from "@lifeline/ui";
-import { TYPE_LABELS } from "./labels";
 import { UndoDelete } from "./memory-actions";
 import { MemoryGrid } from "./memory-link";
 import { EmptyPage, Page } from "./page";

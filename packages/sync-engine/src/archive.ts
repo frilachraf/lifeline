@@ -88,6 +88,11 @@ export class Archive {
     return this.engine.fetchFile(path);
   }
 
+  sync(): Promise<SyncStatus> {
+    return this.engine.sync();
+  }
+
+  /** What the button does: also tries what was put aside. */
   async syncNow(): Promise<void> {
     await this.store.retryProblems();
     await this.engine.sync();

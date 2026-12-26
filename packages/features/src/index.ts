@@ -6,7 +6,6 @@ export * from "./confirm-dialog";
 export * from "./errors";
 export * from "./form-error";
 export * from "./keys";
-export * from "./labels";
 export * from "./memories-screen";
 export * from "./memory-actions";
 export * from "./memory-details";

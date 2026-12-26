@@ -39,9 +39,22 @@ export function memoryDates(
     ...(datePrecision !== "year" && { month: "long" }),
     ...(datePrecision === "day" && { day: "numeric" }),
   });
-  return evenDash(
-    format.formatRange(toEpochDay(startDate) * 86_400_000, toEpochDay(endDate) * 86_400_000),
-  );
+  const [from, to] = [toEpochDay(startDate) * 86_400_000, toEpochDay(endDate) * 86_400_000];
+  // Hermes, the engine on Android, does not have formatRange.
+  return typeof format.formatRange === "function"
+    ? evenDash(format.formatRange(from, to))
+    : joinRange(format.format(from), format.format(to));
+}
+
+/** "6 October 2022" and "12 October 2022" as "6–12 October 2022": what both end with is said once. */
+export function joinRange(start: string, end: string): string {
+  if (start === end) return start;
+  const [first, last] = [start.split(" "), end.split(" ")];
+  while (first.length > 1 && first.at(-1) === last.at(-1)) {
+    first.pop();
+    last.pop();
+  }
+  return evenDash(`${first.join(" ")} – ${end}`);
 }
 
 /**

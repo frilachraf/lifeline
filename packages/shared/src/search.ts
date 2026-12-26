@@ -9,9 +9,14 @@ export interface MemoryFilter {
   favoritesOnly?: boolean;
 }
 
+// Accents, and the vowel signs of Hebrew and Arabic. Written out because Hermes,
+// the engine on Android, does not know \p{M}.
+const MARKS =
+  /[\u0300-\u036f\u0591-\u05bd\u05bf-\u05c7\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06dc]/g;
+
 /** Lower case and without accents, so "ete" finds "Été". */
 function fold(text: string): string {
-  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  return text.normalize("NFD").replace(MARKS, "").toLowerCase();
 }
 
 export function isFiltering(filter: MemoryFilter): boolean {

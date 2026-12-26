@@ -2,39 +2,30 @@
 
 import {
   type Collection,
-  collectionNameSchema,
+  checkDraft,
   DATE_PRECISIONS,
+  guessType,
   isLocalDate,
-  isVideo,
   MEMORY_TYPES,
   type Memory,
   type MemoryType,
   memoryDates,
-  memoryInputSchema,
-  today,
-} from "@lifeline/shared";
-import {
-  Button,
-  Icon,
-  SelectField,
+  PRECISION_LABELS,
   STICKER_NAMES,
-  Sticker,
   type StickerName,
   stickerOf,
-  TextArea,
-  TextField,
-} from "@lifeline/ui";
+  TYPE_LABELS,
+  today,
+} from "@lifeline/shared";
+import { Button, Icon, SelectField, Sticker, TextArea, TextField } from "@lifeline/ui";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { z } from "zod";
 import { saveProblem } from "./errors";
 import { FileField, type PendingFile, toPending } from "./file-field";
 import { FormError } from "./form-error";
-import { TYPE_LABELS } from "./labels";
 import { usePlatform } from "./platform";
 import { makePreview } from "./preview";
 import { TagField } from "./tag-field";
 
-const PRECISION_LABELS = { day: "Exact days", month: "Only the month", year: "Only the year" };
 const NEW_COLLECTION = "new";
 
 export interface MemoryDefaults {
@@ -99,7 +90,7 @@ export function MemoryForm({
   }, [isDirty]);
 
   const saved = (memory?.attachments ?? []).filter((file) => !removed.includes(file.id));
-  const type = chosenType ?? guessType(endDate, pending);
+  const type = chosenType ?? guessType(Boolean(endDate), pending[0]?.file.type);
 
   function addFiles(files: File[]) {
     const added = toPending(files);
@@ -113,44 +104,35 @@ export function MemoryForm({
     if (status) return;
     setError(undefined);
 
-    const { sticker: _, ...metadata } = memory?.metadata ?? {};
-    const input = memoryInputSchema.safeParse({
-      title,
-      description,
-      type,
-      startDate,
-      endDate: endDate || null,
-      datePrecision: precision,
-      categoryId: collectionId === NEW_COLLECTION ? newCollectionId : collectionId || null,
-      isFavorite,
-      metadata: sticker ? { ...metadata, sticker } : metadata,
-    });
-    const errors: typeof fieldErrors = {};
-    if (!input.success) {
-      for (const [field, messages] of Object.entries(z.flattenError(input.error).fieldErrors)) {
-        errors[field] = messages?.[0];
-      }
-    }
-    if (type === "sticker") {
-      if (!sticker) errors.sticker = "Choose a sticker.";
-    } else if (!title.trim() && !description.trim() && saved.length + pending.length === 0) {
-      errors.description = "Write a few words about this memory.";
-    }
-    const newCollection = collectionNameSchema.safeParse(collectionName);
-    if (collectionId === NEW_COLLECTION && !newCollection.success) {
-      errors.collection = newCollection.error.issues[0]?.message;
-    }
-    setFieldErrors(errors);
-    if (!input.success || Object.values(errors).some(Boolean)) {
+    const { input, errors } = checkDraft(
+      {
+        title,
+        description,
+        type,
+        startDate,
+        endDate: endDate || null,
+        datePrecision: precision,
+        categoryId: collectionId === NEW_COLLECTION ? newCollectionId : collectionId || null,
+        isFavorite,
+        sticker,
+        metadata: memory?.metadata ?? {},
+      },
+      {
+        fileCount: saved.length + pending.length,
+        newCollection: collectionId === NEW_COLLECTION ? collectionName : undefined,
+      },
+    );
+    setFieldErrors(errors ?? {});
+    if (!input) {
       setError("Please check the highlighted fields.");
       return;
     }
 
     try {
       setStatus("Saving…");
-      if (collectionId === NEW_COLLECTION && newCollection.success) {
+      if (collectionId === NEW_COLLECTION) {
         try {
-          await repository.saveCollection({ id: newCollectionId, name: newCollection.data });
+          await repository.saveCollection({ id: newCollectionId, name: collectionName.trim() });
         } catch (problem) {
           setFieldErrors({ collection: (problem as Error).message });
           setError("Please check the highlighted fields.");
@@ -159,8 +141,8 @@ export function MemoryForm({
       }
       const result =
         memory && revision.current !== undefined
-          ? await repository.update(id, input.data, tags, revision.current)
-          : await repository.create(id, input.data, tags);
+          ? await repository.update(id, input, tags, revision.current)
+          : await repository.create(id, input, tags);
       revision.current = result.revision;
 
       const failed = await upload();
@@ -335,12 +317,6 @@ export function MemoryForm({
       </Button>
     </form>
   );
-}
-
-function guessType(endDate: string, files: PendingFile[]): MemoryType {
-  const first = files[0];
-  if (first) return isVideo({ fileType: first.file.type }) ? "video" : "photo";
-  return endDate ? "period" : "event";
 }
 
 /** Shows how an approximate date will read, since the boxes always ask for a day. */

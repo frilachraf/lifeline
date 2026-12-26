@@ -355,7 +355,7 @@ export class LocalStore {
       changes.hasContent = true;
       for (const table of ["rows", "files", "history"]) changes.run(`delete from ${table}`);
       // The account and its server stay: this is about what is kept here.
-      changes.run("delete from meta where key not in ('device_id', 'session', 'server')");
+      changes.run("delete from meta where key not in ('device_id', 'session', 'server', 'theme')");
     });
   }
 

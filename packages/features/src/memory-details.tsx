@@ -1,7 +1,13 @@
 "use client";
 
-import { type Attachment, type Collection, isVideo, type Memory } from "@lifeline/shared";
-import { Icon, Sticker, stickerOf } from "@lifeline/ui";
+import {
+  type Attachment,
+  type Collection,
+  isVideo,
+  type Memory,
+  stickerOf,
+} from "@lifeline/shared";
+import { Icon, Sticker } from "@lifeline/ui";
 import { previewPath } from "./media";
 import { usePlatform } from "./platform";
 

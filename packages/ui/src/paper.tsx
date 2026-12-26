@@ -1,5 +1,6 @@
+import type { StickerName } from "@lifeline/shared";
 import type { ReactNode } from "react";
-import { Sticker, type StickerName } from "./marks";
+import { Sticker } from "./marks";
 
 /** Figma "Paper / Taped photograph". The image fills the frame at 141 × 94 proportions. */
 export function TapedPhoto({

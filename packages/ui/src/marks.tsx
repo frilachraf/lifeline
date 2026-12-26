@@ -1,3 +1,5 @@
+import type { StickerName } from "@lifeline/shared";
+
 export type IconName =
   | "calendar"
   | "camera"
@@ -19,9 +21,6 @@ export type IconName =
   | "settings"
   | "star"
   | "timeline";
-
-export const STICKER_NAMES = ["cup", "heart", "loop", "mountain", "spark", "star"] as const;
-export type StickerName = (typeof STICKER_NAMES)[number];
 
 interface MarkProps {
   size?: number;

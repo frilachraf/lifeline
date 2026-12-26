@@ -1,6 +1,6 @@
-import { type Memory, memoryTitle } from "@lifeline/shared";
+import { type Memory, memoryTitle, stickerOf } from "@lifeline/shared";
 import type { ReactNode } from "react";
-import { Icon, STICKER_NAMES, Sticker, type StickerName } from "./marks";
+import { Icon, Sticker } from "./marks";
 import { PaperNote, TapedPhoto } from "./paper";
 
 const TILTS = ["-rotate-2", "rotate-1", "-rotate-1", "rotate-2"];
@@ -10,11 +10,6 @@ function tiltOf(id: string): string {
   let sum = 0;
   for (const character of id) sum += character.charCodeAt(0);
   return TILTS[sum % TILTS.length] ?? "";
-}
-
-export function stickerOf(memory: Memory): StickerName | undefined {
-  const chosen = STICKER_NAMES.find((name) => name === memory.metadata.sticker);
-  return chosen ?? (memory.type === "milestone" ? "star" : undefined);
 }
 
 /**

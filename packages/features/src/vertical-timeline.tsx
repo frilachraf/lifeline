@@ -1,7 +1,7 @@
 "use client";
 
-import { groupByMonth, type Memory, memoryDates, memoryTitle } from "@lifeline/shared";
-import { Icon, Sticker, stickerOf } from "@lifeline/ui";
+import { groupByMonth, type Memory, memoryDates, memoryTitle, stickerOf } from "@lifeline/shared";
+import { Icon, Sticker } from "@lifeline/ui";
 import { useEffect, useRef, useState } from "react";
 import { useCoverUrl } from "./media";
 import { usePlatform } from "./platform";

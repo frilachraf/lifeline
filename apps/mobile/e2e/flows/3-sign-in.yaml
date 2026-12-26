@@ -23,16 +23,23 @@ appId: app.lifeline.archive
     element: "Server address"
     direction: DOWN
     centerElement: true
-- tapOn: "Server address"
-- eraseText: 100
+# A tap puts the cursor in the middle, and only what is before it gets erased.
+- repeat:
+    times: 4
+    commands:
+      - tapOn: "Server address"
+      - eraseText: 60
 - inputText: ${TEST_URL}
 - hideKeyboard
 - scrollUntilVisible:
     element: "Publishable key"
     direction: DOWN
     centerElement: true
-- tapOn: "Publishable key"
-- eraseText: 100
+- repeat:
+    times: 4
+    commands:
+      - tapOn: "Publishable key"
+      - eraseText: 60
 - inputText: ${TEST_KEY}
 - hideKeyboard
 - scrollUntilVisible:

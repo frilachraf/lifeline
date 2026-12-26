@@ -26,5 +26,4 @@ appId: app.lifeline.archive
 - scrollUntilVisible:
     element: "Winter sea.*favourite.*1 file"
     direction: DOWN
-    centerElement: true
 - takeScreenshot: 21-restored-timeline

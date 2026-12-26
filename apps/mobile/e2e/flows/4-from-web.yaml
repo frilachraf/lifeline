@@ -13,6 +13,5 @@ appId: app.lifeline.archive
 - scrollUntilVisible:
     element: "Written on the website.*"
     direction: DOWN
-    centerElement: true
     timeout: 45000
 - takeScreenshot: 14-from-web

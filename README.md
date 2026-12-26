@@ -4,9 +4,9 @@ A private digital archive of a whole life: memories, photographs and notes on on
 
 _Every moment matters. Preserve your life, one memory at a time._
 
-**Status:** Phase 4 of 7. The web app has the horizontal timeline editor, a vertical timeline for phones, and memories with photographs, videos, collections and tags. Offline use, the desktop app and the Android app are still to come. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and phases.
+It runs as a website, a Windows app and an Android app with a home-screen widget. The two apps work without a connection and without an account, and sync when you sign in. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the design.
 
-## Run it locally
+## Run the website locally
 
 You need Node 22+, pnpm 10 and Docker. The Supabase images take about 5 GB of disk space.
 
@@ -23,6 +23,42 @@ pnpm dev
 
 Open http://localhost:3000 and create an account, or use the demo account: `demo@lifeline.test` / `lifeline-demo`. Emails sent locally appear at http://localhost:54324.
 
+## Windows app
+
+The installer is made on GitHub: open **Actions → Windows app**, choose the latest run and download `lifeline-windows`. It isn't signed, so Windows shows a warning the first time. Choose "More info", then "Run anyway".
+
+To build it yourself, install [Rust and the Visual Studio build tools](https://tauri.app/start/prerequisites/), then:
+
+```sh
+pnpm --filter @lifeline/desktop dev:desktop     # development
+pnpm --filter @lifeline/desktop build:desktop   # installer
+```
+
+Your archive is in `%APPDATA%\app.lifeline.desktop`.
+
+## Android app
+
+Open **Actions → Android app**, choose the latest run and download `lifeline-android`. Copy `lifeline.apk` to the phone, open it and allow the installation. Then go to **Settings → Put the widget on my home screen**.
+
+To build it yourself, install Android Studio, connect a phone with USB debugging, then:
+
+```sh
+pnpm --filter @lifeline/mobile android
+```
+
+Expo Go does not work, because it has no widgets.
+
+The APK is signed with the public debug key from the Expo template. That is fine for your own phone. Make [your own key](https://reactnative.dev/docs/signed-apk-android) before you give the app to others.
+
+## Use the apps with your account
+
+Create the account on the website. The apps only sign in. They ask for the server's address and publishable key, unless these were filled in when the app was built:
+
+- on GitHub, with the repository variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`
+- locally, with the `.env.example` file of each app
+
+A phone reaches a Supabase on your computer at `http://` and the computer's address on your network, such as `http://192.168.1.20:54321`.
+
 ## Commands
 
 | Command                            | What it does                                                  |
@@ -32,6 +68,7 @@ Open http://localhost:3000 and create an account, or use the demo account: `demo
 | `pnpm test`                        | Unit tests                                                    |
 | `pnpm test:integration`            | Database, security and Storage tests against local Supabase   |
 | `pnpm build`, then `pnpm test:e2e` | Browser tests, using Microsoft Edge                           |
+| `pnpm --filter @lifeline/desktop test:e2e` | The Windows app's screens, in Edge                    |
 | `pnpm db:reset`                    | Recreate the **local** database from migrations and seed data |
 | `pnpm exec supabase migration up`  | Apply new migrations and keep the local data                  |
 | `pnpm db:types`                    | Regenerate `database.types.ts` after changing the schema      |
@@ -40,13 +77,16 @@ Open http://localhost:3000 and create an account, or use the demo account: `demo
 ## Layout
 
 ```
-apps/web            Next.js web app
-packages/shared     Models, validation and date logic
-packages/database   Typed Supabase access and database tests
-packages/features   Screens and forms shared by the web and desktop apps
-packages/ui         Design tokens, Figma icons and React components
-supabase            Migrations, seed data, email templates, local settings
-docs                Architecture
+apps/web              Website, Next.js
+apps/desktop          Windows app, Tauri
+apps/mobile           Android app and widget, Expo
+packages/shared       Models, validation and date logic
+packages/database     Typed Supabase access and database tests
+packages/sync-engine  Local database, sync, conflicts
+packages/features     Screens and forms shared by the web and desktop apps
+packages/ui           Design tokens, Figma icons and React components
+supabase              Migrations, seed data, email templates, local settings
+docs                  Architecture
 ```
 
 ## Connect a hosted Supabase project
@@ -65,6 +105,18 @@ docs                Architecture
    - Set the minimum password length to 10.
    - Paste `supabase/templates/confirmation.html` and `recovery.html` into the "Confirm signup" and "Reset password" templates. The default templates do not work with this app's `/auth/confirm` route.
    - Add an SMTP provider before relying on email. The built-in sender is heavily limited.
-4. Set the two variables from `.env.example` wherever the web app is hosted.
+4. Set the two variables from `apps/web/.env.example` wherever the website is hosted.
 
 Never put the secret or `service_role` key in an app. Nothing here needs it except the local tests, which read it from the local stack.
+
+## Put the website online
+
+Any host for Next.js works. With [Vercel](https://vercel.com):
+
+1. Import this repository and choose `apps/web` as the root directory.
+2. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+3. Deploy, then set the site URL in Supabase to the new address.
+
+## Keep your memories safe
+
+**Settings → Backup** saves everything in one ZIP file, in all three apps. It isn't encrypted. Keep one outside your computer.

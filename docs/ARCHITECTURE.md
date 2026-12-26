@@ -2,28 +2,28 @@
 
 > Every moment matters. Preserve your life, one memory at a time.
 
-Status: Phase 1 (foundation), the web part of Phase 2 (UI foundation), Phase 3 (memories) and Phase 4 (timeline) are implemented. The Expo and Tauri skeletons of Phase 2 are not. Sections marked _planned_ describe agreed design, not existing code.
+Status: all seven phases are built. What still needs a person, such as a hosted Supabase project, is listed in the README.
 
 ## 1. Overview
 
 ```
- apps/web (Next.js)   apps/desktop (Tauri + Vite)*   apps/mobile (Expo)*  +  Android widget*
-        \                     |                            /
-         \            packages/ui (React DOM)             /      packages/ui is not used by mobile,
-          \                   |                          /       which has its own native components
-           +---- packages/shared (types, Zod, dates) ---+
-           +---- packages/database (typed Supabase) ----+
-           +---- packages/sync-engine * ----------------+
+ apps/web (Next.js)     apps/desktop (Tauri + Vite)     apps/mobile (Expo) + Android widget
+        \                  /            |                     |
+         packages/features + packages/ui |                     |   own native components
+                  (React DOM)            |                     |
+        |                                +--- packages/sync-engine ---+
+        |                                         |
+        |                           SQLite and files on the device
+        |                                         |  background sync
+        +---- packages/database (Supabase, backup) +
+              packages/shared (types, Zod, dates)
                               |
-                 local store (SQLite / IndexedDB)*
-                              |  background sync
                  Supabase: Auth, Postgres + RLS, Storage
-                                                            * planned
 ```
 
 Principles:
 
-- **The local database is the source of truth for the screen.** From Phase 5, screens read and write locally; Supabase is a replica that catches up in the background.
+- **In the apps, the local database is what the screen shows.** The Windows and Android apps read and write locally, also without an account. Supabase catches up in the background. The website works directly with Supabase and needs a connection.
 - **Business logic lives in packages**, with no React and no platform imports. Apps contain screens and platform adapters.
 - **No services of our own.** Clients talk directly to Supabase, and Row Level Security is the authorization layer.
 
@@ -38,6 +38,9 @@ Principles:
 | Soft deletes (`deleted_at`)                                                          | Other devices must learn about a deletion. Clients have no `DELETE` privilege.                                                         |
 | `date` columns and `YYYY-MM-DD` strings, never `Date` objects                        | Avoids a birthday moving by a day across timezones.                                                                                    |
 | `date_precision` (`day`, `month`, `year`), added to the brief's schema               | "2010–2016: Primary education" has no exact days, and early memories rarely do.                                                        |
+| The website stays online-only                                                        | It is the way in from any computer, often a shared one, where a full copy of a private archive should not stay behind.                 |
+| The apps can be used without an account                                              | An archive should not depend on a server. Signing in later sends everything that was written before.                                   |
+| SQLite and files are reached through small Rust commands, not Tauri plugins          | The window can only do what the app needs. The plugins cannot run several statements in one transaction.                               |
 | Biome instead of ESLint + Prettier                                                   | One fast tool and one config.                                                                                                          |
 
 ## 2. Libraries
@@ -47,11 +50,11 @@ Principles:
 | Monorepo        | pnpm workspaces, Turborepo, TypeScript, Biome, Vitest                                                                   |
 | Web             | Next.js App Router, React, Tailwind CSS 4, `@supabase/ssr`                                                              |
 | Validation      | Zod                                                                                                                     |
-| State           | TanStack Query (async reads), Zustand (zoom, selection, filters) — _Phase 2–4_                                          |
+| State           | TanStack Query (async reads), Zustand (zoom, selection, filters)                                                        |
 | Timeline editor | DOM cards with a custom date scale; pointer events for moving and resizing, HTML drag and drop for new things and files |
-| Desktop         | Tauri 2, `tauri-plugin-sql` (SQLite), `tauri-plugin-fs`, `tauri-plugin-dialog` — _Phase 4–5_                            |
-| Mobile          | Expo, Expo Router, `expo-sqlite`, `expo-image-picker`, `expo-secure-store`, FlashList — _Phase 2–5_                     |
-| Widget          | `react-native-android-widget` — _Phase 6_                                                                               |
+| Desktop         | Tauri 2, `rusqlite` with SQLite built in |
+| Mobile          | Expo, Expo Router, `expo-sqlite`, `expo-file-system`, `expo-image-picker`, `expo-background-task` |
+| Widget          | `react-native-android-widget` |
 
 No drag-and-drop library is used either. Dragging here means turning pixels into dates while the board scrolls under the pointer, which the available libraries do not do for us.
 
@@ -93,54 +96,67 @@ Every synced table also has `edited_at` (client clock, when the person made the 
 - Deleting a memory hides it and keeps its files, so it can be undone. Removing one photograph from a memory deletes the file for good.
 - HEIC photos are refused on the web, because browsers cannot show them.
 
-## 4. Offline synchronization (_Phase 5; the schema already supports it_)
+## 4. Offline synchronization
+
+`packages/sync-engine` is used by the Windows and Android apps.
 
 ### Writing
 
-1. In one local transaction: apply the change to the local table and append an entry to the `outbox` table.
-2. The screen updates from the local table immediately. Nothing waits for the network.
-3. The sync engine drains the outbox when connectivity returns, on app start, and periodically while online.
+1. In one SQLite transaction, the change is applied to the local row, which is marked as waiting. The row is its own queue entry, so ten edits are sent once.
+2. The screen reads the local rows again and shows the change. Nothing waits for the network.
+3. The engine sends what is waiting at once when there is a connection, when the connection returns, when the app starts and now and then while it is open. Android also starts it in the background when the app is closed.
+
+Files are stored in the app's private folder under `{memory}/{attachment}.{ext}`. A file is written next to its place first and then moved, so a crash cannot leave half a photograph.
 
 ### Pushing
 
-- New rows are inserted with `on conflict (id) do nothing`, so repeating an interrupted push is harmless.
-- Updates are conditional on the version last seen: `update … where id = :id and revision = :base_revision`. Zero rows updated means another device got there first, which is a conflict.
-- Several edits to one row collapse into one outbox entry.
-- Files upload separately from rows. The row syncs first, then the file, then `uploaded_at` is set.
-- Failures retry with exponential backoff and jitter. Permanent errors (validation, permission) are parked and shown to the user, not retried forever.
+- Words go first, then files, up to four at a time.
+- New rows keep the id they got on the device, so repeating an interrupted push cannot make copies.
+- An update only succeeds if the row on the server is still at the `revision` last seen here. Otherwise another device was first, and the two versions are merged.
+- Failures are retried with growing pauses. Something the server refuses for good is put aside and shown, and does not hold up the rest.
 
 ### Pulling
 
-Each device stores the highest `revision` it has seen and asks for `revision > cursor`.
+Each device stores the highest `revision` it has seen and asks for what came after it. `revision` comes from a **counter row per person**, not from a sequence. With a sequence, transaction A takes 5, B takes 6 and commits first, a device reads up to 6, then A commits and 5 is never seen. Updating the counter row locks it until commit, so revisions become visible in order.
 
-`revision` comes from a **per-user counter row**, not a sequence. A plain sequence has a gap problem: transaction A takes 5, B takes 6 and commits first, a device pulls up to 6, then A commits and 5 is never seen. Updating the counter row locks it until commit, so one user's revisions become visible in order.
+The phone keeps previews of everything and fetches an original when it is opened. The computer keeps the originals too.
 
 ### Conflicts
 
-The engine keeps the last synced copy of each row and performs a three-way merge:
+The engine keeps the last synced copy of each row and merges three ways:
 
-1. Fields changed on only one side are merged automatically.
-2. If both sides changed the same field, the later `edited_at` wins, and the losing text is kept in a local history so it can be restored. Personal writing is never silently discarded.
-3. If one side deleted and the other edited, the edit wins and the memory is restored.
-4. Two devices creating the same tag name offline are merged into the existing tag.
+1. Fields changed on only one side are combined.
+2. If both sides changed the same field, the later edit wins. The other text is kept in the local `history` table.
+3. If one side deleted and the other edited, the edit wins and the memory comes back.
+4. Two devices that make the same tag offline end up with one tag.
 
-### Platform adapters
+### Accounts
 
-`packages/sync-engine` depends on small interfaces (`LocalStore`, `RemoteStore`, `FileStore`, `Connectivity`), so the logic is tested without a device.
+- The archive on a device belongs to the first account that synced it. After signing in to another account nothing is synced until the person chooses, so two archives never mix.
+- Signing out keeps the archive on the device.
+- The server's address must be `https`, or `http` on the person's own network. A `secret` or `service_role` key is refused.
 
-| Platform | LocalStore                        | Files                   |
-| -------- | --------------------------------- | ----------------------- |
-| Android  | `expo-sqlite`                     | app documents directory |
-| Windows  | SQLite through `tauri-plugin-sql` | app data directory      |
-| Web      | IndexedDB                         | IndexedDB blobs         |
+### What each platform provides
+
+| Interface      | Windows                          | Android                         |
+| -------------- | -------------------------------- | ------------------------------- |
+| `SqlDatabase`  | `rusqlite`, through Rust commands | `expo-sqlite`                   |
+| `FileStore`    | app data folder, through Rust    | `expo-file-system`              |
+| `Connectivity` | the window's online events       | `expo-network`, and app return  |
+
+The same tests run the engine against a fake server, where the connection breaks at every request and three devices edit at random, and against a real local Supabase.
+
+### Backup
+
+`packages/database/src/backup.ts` writes one ZIP file with `archive.json` and every original. All three apps can save and restore it. Restoring makes new memories and skips those that are already there, so it can also move an archive to another account. The file is not encrypted.
 
 ## 5. Applications
 
 **Web** — `apps/web`: public auth routes; authenticated routes for timeline, calendar, memories, photo archive, collections and settings.
 
-**Desktop** — sidebar ("the index"), horizontal timeline board, slide-over memory detail and floating tool bar, as in Figma frames 01–03. Shares feature components with web and adds native file dialogs, drag-in from Explorer and SQLite.
+**Desktop** — `apps/desktop`: the same screens as the website, from `packages/features`, in a Tauri window. Files come from the file dialog or from Explorer. The archive is in `%APPDATA%`, next to its files.
 
-**Mobile** — designed separately (Figma frames 04–06): vertical timeline with newest first, quick add as a single form, and calendar. The Figma frames have no bottom navigation, while the brief asks for one; Phase 2 adds it in the same visual style.
+**Mobile** — `apps/mobile`: designed separately, with native components (Figma frames 04–06): vertical timeline with newest first, one form to add a memory, calendar, gallery, search and settings. The bottom bar is from the brief, in the style of Figma. Colours come from the same palette, and icons are generated from the same Figma files with `scripts/marks.mjs`. An optional reminder in the evening is made on the phone itself.
 
 ### Timeline rendering
 
@@ -154,15 +170,14 @@ The engine keeps the last synced copy of each row and performs a three-way merge
 
 The free-form "workspace" board in the Figma file is not in the brief and has not been built.
 
-## 6. Android widget (_Phase 6_)
+## 6. Android widget
 
-A real home-screen widget, registered in the manifest as an `AppWidgetProvider` and drawn by the launcher from `RemoteViews`. `react-native-android-widget` provides the native provider and an Expo config plugin, with the layout written in TypeScript.
+A real home-screen widget, registered in the manifest as an `AppWidgetProvider` and drawn by the launcher. `react-native-android-widget` provides the native part. The layout is in `apps/mobile/src/widget.tsx`.
 
-- **Content:** date, short greeting, prominent "Add memory" button. It refreshes daily.
-- **Tap:** opens `lifeline://quick-add?source=widget`, a standalone screen with date (today), description, optional photo and Save.
-- **Save:** writes to SQLite and the outbox, then closes. It works offline.
-- **Constraint:** widgets cannot contain text fields, which is why capture opens a screen. The app needs a development build, because Expo Go cannot host widgets.
-- **Fallback:** if the library limits us, replace the provider with a Kotlin Glance widget in a local Expo module. The deep link and capture screen stay the same.
+- **Content:** a greeting, the date and an "Add memory" button, in light and dark. Android refreshes it every half hour, and so does opening the app.
+- **Tap:** opens `lifeline://quick-add?source=widget`, a screen with the date (today), description, optional photographs and Save.
+- **Save:** writes to SQLite and goes back to the home screen. It works offline.
+- **Limits:** widgets cannot contain text fields, which is why capture opens a screen. Expo Go cannot show widgets, so it needs a real build.
 
 ## 7. UI component hierarchy
 
@@ -182,16 +197,12 @@ packages/features            React, no Next.js. Used by web and desktop.
 packages/ui                  Button, fields, Icon, Sticker, Wordmark, TapedPhoto, PaperNote, MemoryCard
 ```
 
-## 8. Phases
+## 8. Builds and tests
 
-| Phase            | Outcome                                                               |
-| ---------------- | --------------------------------------------------------------------- |
-| **1 Foundation** | Monorepo, schema, RLS, shared models, web authentication              |
-| 2 UI foundation  | Design system, shell, dark mode, Expo and Tauri app skeletons         |
-| 3 Memories       | CRUD, photo upload, collections, tags, search                         |
-| 4 Timeline       | Horizontal editor, mobile vertical timeline, zoom, drag, resize       |
-| 5 Offline        | Local databases, outbox, sync, conflict handling                      |
-| 6 Widget         | Android home-screen widget and quick capture                          |
-| 7 Production     | Performance, accessibility, backup and export, installers, deployment |
-
-To keep Phase 5 from becoming a rewrite, Phase 3 already routes every read and write through a `MemoryRepository` interface. Phase 5 replaces its implementation, not its callers.
+| What                 | Where                                                                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Windows installer    | `.github/workflows/desktop.yml` builds it and runs the Rust tests                                                                                             |
+| Android APK          | `.github/workflows/android.yml` builds it, installs it in an emulator next to a local Supabase, and uses the app and the widget there                        |
+| Website              | Playwright on the production build, including axe for WCAG 2.2 AA in light and dark, and an archive of 5,000 memories                                        |
+| Windows app's window | Playwright, with a stand-in for the Rust commands that uses SQLite in Node                                                                                    |
+| Database             | Integration tests of every policy, trigger and Storage rule                                                                                                   |

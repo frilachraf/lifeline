@@ -17,6 +17,8 @@ trap finish EXIT
 
 flow() { maestro test --test-output-dir "$out/maestro" "${@:2}" "$here/flows/$1.yaml"; }
 
+# A slow machine makes parts of Android itself complain.
+adb shell settings put global hide_error_dialogs 1
 adb logcat -c
 adb install -r "$apk"
 adb push "$here/photo.jpg" /sdcard/Pictures/sea.jpg

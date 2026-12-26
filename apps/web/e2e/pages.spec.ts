@@ -97,7 +97,9 @@ test("a memory that does not exist says so", async ({ page }) => {
 test("every page fits a phone and loads without errors", async ({ page }) => {
   const problems: string[] = [];
   page.on("console", (message) => {
-    if (message.type() === "error") problems.push(message.text());
+    if (message.type() === "error") {
+      problems.push(`${message.text()} ${message.location().url}`);
+    }
   });
   page.on("pageerror", (error) => problems.push(error.message));
 

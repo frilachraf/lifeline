@@ -749,6 +749,7 @@ function Tools({
 }) {
   const button =
     "grid h-11 min-w-11 cursor-pointer place-items-center rounded-control hover:bg-wash";
+  const percent = `${Math.round((zoom / DEFAULT_ZOOM) * 100)}%`;
   return (
     <div
       role="toolbar"
@@ -784,12 +785,12 @@ function Tools({
       </button>
       <button
         type="button"
-        aria-label="Reset zoom"
+        aria-label={`Reset zoom, ${percent}`}
         title="Reset zoom"
         onClick={() => onZoom(0)}
         className={`${button} w-16 text-[13px]`}
       >
-        {Math.round((zoom / DEFAULT_ZOOM) * 100)}%
+        {percent}
       </button>
       <button
         type="button"

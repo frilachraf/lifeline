@@ -39,13 +39,16 @@ export function AppShell({ children, status }: { children: ReactNode; status?: R
         </div>
       </aside>
       <div className="flex min-h-dvh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
-        <div className="flex items-center justify-between pt-4 pr-2.5 pb-1 pl-[22px] lg:hidden">
+        <section
+          aria-label="Lifeline"
+          className="flex items-center justify-between pt-4 pr-2.5 pb-1 pl-[22px] lg:hidden"
+        >
           <Link href="/" className="flex items-center gap-3">
             <Icon name="notebook" />
             <span className="font-hand text-[37px] leading-none">lifeline.</span>
           </Link>
           <SearchLink />
-        </div>
+        </section>
         {children}
       </div>
       <BottomNav />

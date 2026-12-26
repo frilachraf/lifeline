@@ -3,6 +3,8 @@ name: Android app
 on:
   workflow_dispatch:
   push:
+    branches: [main]
+    tags: ["v*"]
     paths:
       - ".github/workflows/android.yml"
       - "apps/mobile/**"
@@ -72,6 +74,8 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: pnpm install --frozen-lockfile
+      # Its ports lie in the range that Linux hands out to outgoing connections.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: pnpm exec supabase start
       - uses: actions/download-artifact@v4
         with:

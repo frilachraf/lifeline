@@ -6,12 +6,13 @@ import { useColors } from "../../src/ui/theme";
 
 export default function TabsLayout() {
   const colors = useColors();
+  // Also when the reminder was tapped while the app was closed.
+  const reminder = Notifications.useLastNotificationResponse();
   useEffect(() => {
-    const subscription = Notifications.addNotificationResponseReceivedListener(() =>
-      router.push("/quick-add"),
-    );
-    return () => subscription.remove();
-  }, []);
+    if (!reminder) return;
+    Notifications.clearLastNotificationResponse();
+    router.push("/quick-add");
+  }, [reminder]);
   return (
     <Tabs
       tabBar={() => <TabBar />}

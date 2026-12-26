@@ -6,7 +6,7 @@ import { useArchive } from "../src/archive-context";
 import { addPhoto, type ChosenFile } from "../src/photos";
 import { Button, ErrorText, PickerField, TextField } from "../src/ui/controls";
 import { pickDate } from "../src/ui/date-picker";
-import { useLeaveWarning } from "../src/ui/memory-form";
+import { useLeave } from "../src/ui/memory-form";
 import { PhotoField } from "../src/ui/photo-field";
 import { DetailScreen, goBack } from "../src/ui/screen";
 
@@ -21,7 +21,7 @@ export default function QuickAdd() {
   const [error, setError] = useState<string>();
   const [isSaving, setIsSaving] = useState(false);
   const [id] = useState(() => crypto.randomUUID());
-  useLeaveWarning(!isSaving && (description.trim() !== "" || chosen.length > 0));
+  const leave = useLeave(!isSaving && (description.trim() !== "" || chosen.length > 0));
 
   async function save() {
     const { input, errors: found } = checkDraft(
@@ -65,7 +65,7 @@ export default function QuickAdd() {
 
   return (
     <DetailScreen
-      isClose
+      onClose={leave}
       title="Add memory"
       footer={
         <>

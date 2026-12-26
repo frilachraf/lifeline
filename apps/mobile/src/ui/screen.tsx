@@ -49,13 +49,14 @@ export function Header({ title, subtitle }: { title: string; subtitle: string })
 /** A screen above the tabs, with a way back and an optional button that stays in reach. */
 export function DetailScreen({
   title,
-  isClose = false,
+  onClose,
   actions,
   footer,
   children,
 }: {
   title?: string;
-  isClose?: boolean;
+  /** Shows a cross instead of an arrow, for screens that something is typed in. */
+  onClose?: () => void;
   actions?: ReactNode;
   footer?: ReactNode;
   children: ReactNode;
@@ -66,9 +67,9 @@ export function DetailScreen({
     <View style={[styles.fill, { backgroundColor: colors.sheet, paddingTop: insets.top }]}>
       <View style={[styles.bar, { paddingLeft: 10 }]}>
         <IconButton
-          icon={isClose ? "close" : "left"}
-          label={isClose ? "Close" : "Back"}
-          onPress={goBack}
+          icon={onClose ? "close" : "left"}
+          label={onClose ? "Close" : "Back"}
+          onPress={onClose ?? goBack}
         />
         <View style={{ flexDirection: "row" }}>{actions}</View>
       </View>

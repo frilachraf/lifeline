@@ -19,7 +19,7 @@ import {
   tagsIn,
   today,
 } from "@lifeline/shared";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, BackHandler, Pressable, View } from "react-native";
 import { useArchive } from "../archive-context";
 import { addPhoto, type ChosenFile } from "../photos";
@@ -78,7 +78,7 @@ export function MemoryForm({
     description !== (memory?.description ?? "") ||
     chosen.length > 0 ||
     removed.length > 0;
-  useLeaveWarning(isDirty && !status);
+  const leave = useLeave(isDirty && !status);
 
   async function save() {
     if (status) return;
@@ -145,7 +145,7 @@ export function MemoryForm({
 
   return (
     <DetailScreen
-      isClose
+      onClose={leave}
       title={memory ? "Edit memory" : "A new memory"}
       footer={
         <>
@@ -299,19 +299,24 @@ export function MemoryForm({
   );
 }
 
-/** The back button must not throw away what was typed. */
-export function useLeaveWarning(isActive: boolean) {
+/** Returns how to leave the form, which asks first when something was typed. */
+export function useLeave(isDirty: boolean): () => void {
+  const leave = useCallback(() => {
+    if (!isDirty) return goBack();
+    Alert.alert("Leave without saving?", "What you typed will be lost.", [
+      { text: "Keep writing", style: "cancel" },
+      { text: "Leave", style: "destructive", onPress: goBack },
+    ]);
+  }, [isDirty]);
   useEffect(() => {
-    if (!isActive) return;
+    if (!isDirty) return;
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      Alert.alert("Leave without saving?", "What you typed will be lost.", [
-        { text: "Keep writing", style: "cancel" },
-        { text: "Leave", style: "destructive", onPress: goBack },
-      ]);
+      leave();
       return true;
     });
     return () => subscription.remove();
-  }, [isActive]);
+  }, [isDirty, leave]);
+  return leave;
 }
 
 export const readDateParam = (value: string | undefined): LocalDate | undefined => {

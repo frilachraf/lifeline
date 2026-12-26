@@ -53,6 +53,14 @@ adb shell cmd connectivity airplane-mode disable
 check node "$here/server.mjs" expect "Written in the tunnel"
 check flow 6-dark
 
+check flow 7-backup
+# Where the person would have put it. The app keeps its own copy out of reach.
+adb root
+adb wait-for-device
+adb shell 'cp /data/data/app.lifeline.archive/cache/backup/*.zip /sdcard/Download/'
+adb shell content call --uri content://media --method scan_volume --arg external_primary
+check flow 8-restore
+
 if grep -E "FATAL EXCEPTION|ReactNativeJS: .*(TypeError|ReferenceError)" <(adb logcat -d -b main,crash); then
   echo "The app reported errors" >&2
   exit 1

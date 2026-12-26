@@ -1,13 +1,14 @@
 import { formatDateTime, formatLocalDate, type LocalDate } from "@lifeline/shared";
 import { describeSync, saveLocalProfile, serverSchema } from "@lifeline/sync-engine";
 import { router } from "expo-router";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   Alert,
   Appearance,
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
+  type ScrollViewInstance,
   Switch,
   ToastAndroid,
   View,
@@ -25,17 +26,28 @@ import { WIDGET_NAME } from "../../src/widget";
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
+const count = (amount: number, one: string, many: string) =>
+  `${amount} ${amount === 1 ? one : many}`;
+
 export default function Settings() {
   const { profile } = useArchive();
+  const scroller = useRef<ScrollViewInstance>(null);
   return (
     <View style={{ flex: 1 }}>
       <Header title="Settings" subtitle="Make this notebook yours." />
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView
+          ref={scroller}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ padding: GUTTER, paddingBottom: 48, gap: 36 }}
         >
-          <SyncSection />
+          <SyncSection
+            onSignedIn={() => {
+              // The form is gone, and what replaces it is at the top.
+              scroller.current?.scrollTo({ y: 0 });
+              ToastAndroid.show("Signed in", ToastAndroid.SHORT);
+            }}
+          />
           <QuickAddSection />
           <Appearances />
           <Section title="Collections">
@@ -142,7 +154,7 @@ function QuickAddSection() {
           onValueChange={toggle}
           importantForAccessibility="no"
           trackColor={{ true: colors.inkSoft, false: colors.tape }}
-          thumbColor={isOn ? colors.ink : colors.sheet}
+          thumbColor={isOn ? colors.ink : colors.inkSoft}
         />
       </Pressable>
     </Section>
@@ -224,7 +236,7 @@ function Backup() {
             const { memories, files } = await saveBackup(archive, profile, ({ done, total }) =>
               setWorking(`Saving file ${done + 1} of ${total}…`),
             );
-            return `The backup has ${memories} memories and ${files} files.`;
+            return `The backup has ${count(memories, "memory", "memories")} and ${count(files, "file", "files")}.`;
           })
         }
       />
@@ -252,7 +264,7 @@ function Backup() {
   );
 }
 
-function SyncSection() {
+function SyncSection({ onSignedIn }: { onSignedIn: () => void }) {
   const { archive } = useArchive();
   const status = useArchiveStatus();
   const { email, state, pending, lastSyncedAt } = status;
@@ -308,7 +320,7 @@ function SyncSection() {
           <Button title="Sign out" onPress={() => void archive.signOut()} />
         </>
       ) : (
-        <SignIn />
+        <SignIn onSignedIn={onSignedIn} />
       )}
     </Section>
   );
@@ -321,7 +333,7 @@ const signInSchema = z.object({
   password: z.string().min(1, { error: "Enter your password." }),
 });
 
-function SignIn() {
+function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
   const { archive } = useArchive();
   const { server, email: known } = useArchiveStatus();
   const [email, setEmail] = useState(known ?? "");
@@ -346,6 +358,7 @@ function SignIn() {
     try {
       const { email, password, ...server } = input.data;
       await archive.signIn(server, email, password);
+      onSignedIn();
     } catch (problem) {
       setError(message(problem));
       setIsWorking(false);

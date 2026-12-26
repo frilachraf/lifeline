@@ -1,0 +1,17 @@
+appId: app.lifeline.archive
+---
+- launchApp
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Save a backup"
+    direction: DOWN
+- tapOn: "Save a backup"
+# Android asks where it should go.
+- extendedWaitUntil:
+    visible: ".*lifeline.*\\.zip.*"
+    timeout: 45000
+- takeScreenshot: 18-share-backup
+- pressKey: Back
+- extendedWaitUntil:
+    visible: "The backup has 4 memories and 1 file\\."
+    timeout: 20000

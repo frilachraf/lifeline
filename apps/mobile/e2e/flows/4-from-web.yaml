@@ -8,7 +8,8 @@ appId: app.lifeline.archive
     direction: DOWN
 - tapOn: "Sync now"
 - tapOn: "Timeline"
-- extendedWaitUntil:
-    visible: "Written on the website.*"
+- scrollUntilVisible:
+    element: "Written on the website.*"
+    direction: DOWN
     timeout: 45000
 - takeScreenshot: 14-from-web

@@ -228,6 +228,13 @@ function Backup() {
         One ZIP file with all your words, photographs and videos. It isn’t encrypted, so keep it
         somewhere private. Restoring only adds what is missing.
       </Text>
+      {/* Above the buttons: below them it can be out of sight. */}
+      {(working ?? result) && (
+        <Text kind="small" accessibilityLiveRegion="polite">
+          {working ?? result}
+        </Text>
+      )}
+      <ErrorText>{error}</ErrorText>
       <Button
         title="Save a backup"
         disabled={Boolean(working)}
@@ -254,12 +261,6 @@ function Backup() {
           })
         }
       />
-      {(working ?? result) && (
-        <Text kind="small" accessibilityLiveRegion="polite">
-          {working ?? result}
-        </Text>
-      )}
-      <ErrorText>{error}</ErrorText>
     </Section>
   );
 }

@@ -206,3 +206,7 @@ packages/ui                  Button, fields, Icon, Sticker, Wordmark, TapedPhoto
 | Website              | Playwright on the production build, including axe for WCAG 2.2 AA in light and dark, and an archive of 5,000 memories                 |
 | Windows app's window | Playwright, with a stand-in for the Rust commands that uses SQLite in Node                                                            |
 | Database             | Integration tests of every policy, trigger and Storage rule                                                                           |
+
+An Android build takes about half an hour. `apps/mobile/e2e/repack.sh` puts changed TypeScript into a finished APK in a minute, for trying something in the emulator. It signs with a throwaway key, so don't install the result on your phone.
+
+The tabs of the Android app are a `Slot` with our own bar. The `Tabs` component of Expo Router 58 drew nothing in the release build.

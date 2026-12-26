@@ -63,18 +63,19 @@ A phone reaches a Supabase on your computer at `http://` and the computer's addr
 
 ## Commands
 
-| Command                                    | What it does                                                  |
-| ------------------------------------------ | ------------------------------------------------------------- |
-| `pnpm lint`, `pnpm format`                 | Check or fix code style                                       |
-| `pnpm typecheck`                           | Type-check every package                                      |
-| `pnpm test`                                | Unit tests                                                    |
-| `pnpm test:integration`                    | Database, security and Storage tests against local Supabase   |
-| `pnpm build`, then `pnpm test:e2e`         | Browser tests, using Microsoft Edge                           |
-| `pnpm --filter @lifeline/desktop test:e2e` | The Windows app's screens, in Edge                            |
-| `pnpm db:reset`                            | Recreate the **local** database from migrations and seed data |
-| `pnpm exec supabase migration up`          | Apply new migrations and keep the local data                  |
-| `pnpm db:types`                            | Regenerate `database.types.ts` after changing the schema      |
-| `pnpm db:stop`                             | Stop local Supabase                                           |
+| Command                                    | What it does                                                                      |
+| ------------------------------------------ | --------------------------------------------------------------------------------- |
+| `pnpm lint`, `pnpm format`                 | Check or fix code style                                                           |
+| `pnpm typecheck`                           | Type-check every package                                                          |
+| `pnpm test`                                | Unit tests                                                                        |
+| `pnpm test:integration`                    | Database, security and Storage tests against local Supabase                       |
+| `pnpm build`, then `pnpm test:e2e`         | Browser tests, using Microsoft Edge                                               |
+| `pnpm --filter @lifeline/desktop test:e2e` | The Windows app's screens, in Edge                                                |
+| `apps/mobile/e2e/run.sh lifeline.apk`      | Uses the Android app in a running emulator, next to local Supabase. Needs Maestro |
+| `pnpm db:reset`                            | Recreate the **local** database from migrations and seed data                     |
+| `pnpm exec supabase migration up`          | Apply new migrations and keep the local data                                      |
+| `pnpm db:types`                            | Regenerate `database.types.ts` after changing the schema                          |
+| `pnpm db:stop`                             | Stop local Supabase                                                               |
 
 ## Layout
 

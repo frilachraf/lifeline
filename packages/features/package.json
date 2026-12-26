@@ -1,0 +1,28 @@
+{
+  "name": "@lifeline/features",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@lifeline/database": "workspace:*",
+    "@lifeline/shared": "workspace:*",
+    "@lifeline/ui": "workspace:*",
+    "@tanstack/react-query": "^5.108.10",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.1"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "react": "^19.3.1",
+    "typescript": "^7.1.2"
+  }
+}

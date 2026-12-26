@@ -1,12 +1,10 @@
 "use client";
 
 import { Icon, type IconName } from "@lifeline/ui";
-import type { Route } from "next";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePlatform } from "./platform";
 
 interface Item {
-  href: Route;
+  href: string;
   label: string;
   icon: IconName;
 }
@@ -21,13 +19,14 @@ const ITEMS: Item[] = [
 ];
 
 function useCurrent() {
-  const pathname = usePathname();
+  const { path: pathname } = usePlatform();
   return (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
 /** The list in the desktop sidebar. */
 export function IndexNav() {
+  const { Link } = usePlatform();
   const isCurrent = useCurrent();
   return (
     <nav aria-label="The index">
@@ -59,6 +58,7 @@ const BAR_ITEMS: Item[] = [
 
 /** The bar along the bottom of a phone, with the "+" from Figma in the middle. */
 export function BottomNav() {
+  const { Link } = usePlatform();
   const isCurrent = useCurrent();
   return (
     <nav

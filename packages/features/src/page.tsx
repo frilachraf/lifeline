@@ -1,7 +1,11 @@
+"use client";
+
 import { Icon } from "@lifeline/ui";
-import type { Route } from "next";
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { usePlatform } from "./platform";
+
+const ADD =
+  "inline-flex h-11 cursor-pointer items-center gap-2 rounded-control border border-rule bg-sheet px-3 text-sm font-bold hover:border-ink-soft";
 
 /** Header and paper board shared by every signed-in page. */
 export function Page({
@@ -10,14 +14,27 @@ export function Page({
   children,
   footer,
   closeHref,
+  onAdd,
+  isFlush = false,
 }: {
   title: string;
   subtitle: string;
   children: ReactNode;
   footer?: ReactNode;
   /** Shows a close button that leads here, in place of search and "Add memory". */
-  closeHref?: Route;
+  closeHref?: string;
+  /** Adds a memory without leaving the page. */
+  onAdd?: () => void;
+  /** Gives the content the whole board, without margins or scrolling. */
+  isFlush?: boolean;
 }) {
+  const { Link } = usePlatform();
+  const addMemory = (
+    <>
+      <Icon name="plus" />
+      Add memory
+    </>
+  );
   return (
     <>
       <header className="relative border-b border-rule px-[22px] pb-2 lg:px-10 lg:pt-9">
@@ -39,19 +56,27 @@ export function Page({
         ) : (
           <div className="absolute top-5 right-10 hidden items-center gap-1 lg:flex">
             <SearchLink />
-            <Link
-              href="/memories/new"
-              className="inline-flex h-11 items-center gap-2 rounded-control border border-rule bg-sheet px-3 text-sm font-bold hover:border-ink-soft"
-            >
-              <Icon name="plus" />
-              Add memory
-            </Link>
+            {onAdd ? (
+              <button type="button" onClick={onAdd} className={ADD}>
+                {addMemory}
+              </button>
+            ) : (
+              <Link href="/memories/new" className={ADD}>
+                {addMemory}
+              </Link>
+            )}
           </div>
         )}
       </header>
-      <main id="content" className="flex-1 px-[22px] py-6 lg:bg-paper lg:px-10 lg:py-8">
-        {children}
-      </main>
+      {isFlush ? (
+        <main id="content" className="relative min-h-[580px] flex-1 bg-paper">
+          <div className="absolute inset-0 flex">{children}</div>
+        </main>
+      ) : (
+        <main id="content" className="flex-1 px-[22px] py-6 lg:bg-paper lg:px-10 lg:py-8">
+          {children}
+        </main>
+      )}
       {footer && (
         <footer className="hidden items-center justify-between border-t border-rule px-10 py-2.5 text-[13px] lg:flex">
           {footer}
@@ -63,6 +88,7 @@ export function Page({
 }
 
 export function SearchLink() {
+  const { Link } = usePlatform();
   return (
     <Link
       href="/memories"

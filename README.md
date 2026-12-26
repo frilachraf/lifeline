@@ -4,7 +4,7 @@ A private digital archive of a whole life: memories, photographs and notes on on
 
 _Every moment matters. Preserve your life, one memory at a time._
 
-**Status:** Phase 3 of 7. In the web app you can add, edit, search, duplicate and delete memories with photographs, videos, collections and tags. The horizontal timeline, offline use, the desktop app and the Android app are still to come. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and phases.
+**Status:** Phase 4 of 7. The web app has the horizontal timeline editor, a vertical timeline for phones, and memories with photographs, videos, collections and tags. Offline use, the desktop app and the Android app are still to come. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and phases.
 
 ## Run it locally
 
@@ -43,6 +43,7 @@ Open http://localhost:3000 and create an account, or use the demo account: `demo
 apps/web            Next.js web app
 packages/shared     Models, validation and date logic
 packages/database   Typed Supabase access and database tests
+packages/features   Screens and forms shared by the web and desktop apps
 packages/ui         Design tokens, Figma icons and React components
 supabase            Migrations, seed data, email templates, local settings
 docs                Architecture

@@ -2,7 +2,7 @@
 
 import { Button } from "@lifeline/ui";
 import { type ReactNode, useId, useRef, useState } from "react";
-import { saveProblem } from "@/lib/errors";
+import { saveProblem } from "./errors";
 
 /** A button that asks before it acts. */
 export function ConfirmButton({

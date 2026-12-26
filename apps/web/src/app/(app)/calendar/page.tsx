@@ -1,3 +1,4 @@
+import { Page } from "@lifeline/features";
 import {
   addMonths,
   firstDayOf,
@@ -17,7 +18,6 @@ import { Button, Icon } from "@lifeline/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { z } from "zod";
-import { Page } from "@/components/page";
 import { getProfile, getRepository } from "@/lib/repository";
 
 export const metadata: Metadata = { title: "Calendar" };

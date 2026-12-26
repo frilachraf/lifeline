@@ -1,11 +1,18 @@
-import { type Collection, isVideo, type Memory } from "@lifeline/shared";
+"use client";
+
+import { type Attachment, type Collection, isVideo, type Memory } from "@lifeline/shared";
 import { Icon, Sticker, stickerOf } from "@lifeline/ui";
-import Link from "next/link";
-import { mediaUrl, previewUrl } from "@/lib/media";
+import { previewPath } from "./media";
+import { usePlatform } from "./platform";
 
 /** Everything about a memory below its title and date. */
 export function MemoryDetails({ memory, collection }: { memory: Memory; collection?: Collection }) {
+  const { Link, mediaUrl } = usePlatform();
   const sticker = stickerOf(memory);
+  const previewUrl = (file: Attachment) => {
+    const path = previewPath(file);
+    return path ? mediaUrl(path) : undefined;
+  };
   return (
     <>
       {sticker && <Sticker name={sticker} size={48} className="mt-6" />}
@@ -21,7 +28,7 @@ export function MemoryDetails({ memory, collection }: { memory: Memory; collecti
                 <video
                   controls
                   preload="metadata"
-                  poster={previewUrl(file) ?? undefined}
+                  poster={previewUrl(file)}
                   src={mediaUrl(file.path)}
                   aria-label={file.fileName}
                   className="w-full"
@@ -30,7 +37,7 @@ export function MemoryDetails({ memory, collection }: { memory: Memory; collecti
                 <a href={mediaUrl(file.path)} target="_blank" rel="noreferrer">
                   {/* biome-ignore lint/performance/noImgElement: private, already small, and its shape is not known */}
                   <img
-                    src={previewUrl(file) ?? ""}
+                    src={previewUrl(file)}
                     alt={`Open ${file.fileName} at full size`}
                     className="w-full"
                   />
@@ -51,7 +58,7 @@ export function MemoryDetails({ memory, collection }: { memory: Memory; collecti
         <div className="mt-8 border-t border-rule pt-4 text-sm">
           {collection && (
             <Link
-              href={{ pathname: "/memories", query: { collection: collection.id } }}
+              href={`/memories?collection=${collection.id}`}
               className="flex min-h-11 items-center gap-2.5 hover:underline"
             >
               <Icon name="folder" size={18} />
@@ -63,7 +70,7 @@ export function MemoryDetails({ memory, collection }: { memory: Memory; collecti
               {memory.tags.map((tag) => (
                 <li key={tag} className="max-w-full">
                   <Link
-                    href={{ pathname: "/memories", query: { tag } }}
+                    href={`/memories?tag=${encodeURIComponent(tag)}`}
                     className="flex min-h-9 items-center rounded-control border border-rule bg-wash px-3 break-all hover:border-ink-soft"
                   >
                     {tag}

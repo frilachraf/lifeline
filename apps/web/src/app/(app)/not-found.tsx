@@ -1,5 +1,5 @@
+import { Page } from "@lifeline/features";
 import Link from "next/link";
-import { Page } from "@/components/page";
 
 export default function NotFound() {
   return (

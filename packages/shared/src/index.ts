@@ -6,3 +6,4 @@ export * from "./memory-view";
 export * from "./month";
 export * from "./profile";
 export * from "./search";
+export * from "./timeline";

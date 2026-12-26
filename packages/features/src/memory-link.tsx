@@ -1,18 +1,16 @@
+"use client";
+
 import { type Memory, memoryDates } from "@lifeline/shared";
-import { MemoryCard } from "@lifeline/ui";
-import Link from "next/link";
-import { memoryPhoto } from "./memory-photo";
+import { PhotoCard } from "./memory-photo";
+import { usePlatform } from "./platform";
 
 /** A dated card that opens the memory. */
 export function MemoryLink({ memory }: { memory: Memory }) {
+  const { Link } = usePlatform();
   return (
     <Link href={`/memories/${memory.id}`} className="group block">
       <span className="block font-hand text-[22px] leading-tight">{memoryDates(memory)}</span>
-      <MemoryCard
-        memory={memory}
-        photo={memoryPhoto(memory)}
-        className="mt-4 transition-transform group-hover:rotate-0"
-      />
+      <PhotoCard memory={memory} className="mt-4 transition-transform group-hover:rotate-0" />
     </Link>
   );
 }

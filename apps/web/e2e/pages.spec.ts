@@ -22,12 +22,13 @@ test.beforeEach(async ({ page }) => {
 const background = (page: Page) =>
   page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
 
-test("the timeline lists memories newest first and opens them", async ({ page }) => {
+test("the phone timeline lists memories newest first and opens them", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText("2026");
   const years = await page.getByRole("heading", { level: 2 }).allTextContents();
-  expect(years[0]).toBe("2026");
   expect(years).toEqual([...years].sort().reverse());
 
-  await page.getByRole("link", { name: "Into the mountains" }).click();
+  await page.getByRole("link", { name: /Into the mountains/ }).click();
   await expect(page.getByRole("heading", { name: "Into the mountains" })).toBeVisible();
   await expect(page.getByText("9 June 2017")).toBeVisible();
   await page.getByRole("link", { name: "Away from home" }).click();

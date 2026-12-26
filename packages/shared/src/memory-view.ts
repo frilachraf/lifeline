@@ -80,3 +80,33 @@ export function happenedOn(memory: Memory, day: LocalDate): boolean {
   if (memory.datePrecision !== "day") return false;
   return memory.startDate <= day && day <= (memory.endDate ?? memory.startDate);
 }
+
+/** Groups by year and then month, keeping the order. Dates known only by year have no month. */
+export function groupByMonth(
+  memories: Memory[],
+): { year: string; months: { key: string; name: string; memories: Memory[] }[] }[] {
+  return groupByYear(memories).map(({ year, memories }) => {
+    const months = new Map<string, Memory[]>();
+    for (const memory of memories) {
+      const key = memory.datePrecision === "year" ? year : memory.startDate.slice(0, 7);
+      const group = months.get(key);
+      if (group) group.push(memory);
+      else months.set(key, [memory]);
+    }
+    return {
+      year,
+      months: Array.from(months, ([key, items]) => ({
+        key,
+        name: key === year ? "Sometime this year" : monthName(items[0]?.startDate),
+        memories: items,
+      })),
+    };
+  });
+}
+
+function monthName(date: LocalDate | undefined): string {
+  if (!date) return "";
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", month: "long" }).format(
+    toEpochDay(date) * 86_400_000,
+  );
+}

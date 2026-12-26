@@ -1,6 +1,5 @@
+import { CollectionManager, Page } from "@lifeline/features";
 import type { Metadata } from "next";
-import { CollectionManager } from "@/components/collection-manager";
-import { Page } from "@/components/page";
 import { getRepository } from "@/lib/repository";
 
 export const metadata: Metadata = { title: "Collections" };

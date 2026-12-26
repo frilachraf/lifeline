@@ -7,7 +7,7 @@ export function TapedPhoto({
   children,
   className = "",
 }: {
-  caption: string;
+  caption: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
@@ -34,7 +34,7 @@ export function PaperNote({
   children,
   className = "",
 }: {
-  title: string;
+  title: ReactNode;
   sticker?: StickerName;
   children?: ReactNode;
   className?: string;

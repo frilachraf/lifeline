@@ -1,8 +1,7 @@
+import { MemoryEditor, Page } from "@lifeline/features";
 import { memoryTitle, tagsIn } from "@lifeline/shared";
-import type { Metadata, Route } from "next";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MemoryEditor } from "@/components/memory-editor";
-import { Page } from "@/components/page";
 import { findMemory, getRepository } from "@/lib/repository";
 
 export const metadata: Metadata = { title: "Edit memory" };
@@ -16,11 +15,7 @@ export default async function EditMemoryPage({ params }: PageProps<"/memories/[i
     repository.listCollections(),
   ]);
   return (
-    <Page
-      title="Edit memory"
-      subtitle={memoryTitle(memory)}
-      closeHref={`/memories/${memory.id}` as Route}
-    >
+    <Page title="Edit memory" subtitle={memoryTitle(memory)} closeHref={`/memories/${memory.id}`}>
       <div className="max-w-[440px]">
         <MemoryEditor memory={memory} collections={collections} knownTags={tagsIn(memories)} />
       </div>

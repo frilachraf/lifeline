@@ -26,12 +26,12 @@ import {
 } from "@lifeline/ui";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { z } from "zod";
-import { browserRepository } from "@/lib/browser-repository";
-import { saveProblem } from "@/lib/errors";
-import { TYPE_LABELS } from "@/lib/labels";
-import { makePreview } from "@/lib/preview";
+import { saveProblem } from "./errors";
 import { FileField, type PendingFile, toPending } from "./file-field";
-import { FormError } from "./form-parts";
+import { FormError } from "./form-error";
+import { TYPE_LABELS } from "./labels";
+import { usePlatform } from "./platform";
+import { makePreview } from "./preview";
 import { TagField } from "./tag-field";
 
 const PRECISION_LABELS = { day: "Exact days", month: "Only the month", year: "Only the year" };
@@ -58,6 +58,7 @@ export function MemoryForm({
   knownTags: string[];
   onSaved: (memory: Memory) => void;
 }) {
+  const { repository } = usePlatform();
   const [title, setTitle] = useState(memory?.title ?? "");
   const [description, setDescription] = useState(memory?.description ?? "");
   const [startDate, setStartDate] = useState<string>(memory?.startDate ?? defaults.date ?? "");
@@ -145,7 +146,6 @@ export function MemoryForm({
       return;
     }
 
-    const repository = browserRepository();
     try {
       setStatus("Saving…");
       if (collectionId === NEW_COLLECTION && newCollection.success) {
@@ -188,7 +188,7 @@ export function MemoryForm({
       setStatus(`Uploading ${index + 1} of ${waiting.length}…`);
       try {
         const preview = await makePreview(file);
-        await browserRepository().addFile(id, {
+        await repository.addFile(id, {
           id: fileId,
           name: file.name,
           data: file,

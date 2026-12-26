@@ -82,7 +82,7 @@ test("a period with a collection, tags and approximate dates can be found and ed
     "Learning",
   ]);
 
-  await page.getByRole("link", { name: "Edit" }).click();
+  await page.getByRole("button", { name: "Edit" }).click();
   await page.getByLabel("Description").fill("Six years with the same friends.");
   await page.getByRole("button", { name: "Remove tag Learning" }).click();
   await page.getByRole("button", { name: "Save changes" }).click();
@@ -168,7 +168,7 @@ test("an edit made in another tab is not overwritten", async ({ page, context, p
   await page.getByLabel("Title").fill("Shared page");
   await save(page);
   await expect(heading(page, "Shared page")).toBeVisible();
-  await page.getByRole("link", { name: "Edit" }).click();
+  await page.getByRole("button", { name: "Edit" }).click();
   await expect(heading(page, "Edit memory")).toBeVisible();
 
   const other = await context.newPage();
@@ -220,7 +220,7 @@ test("files stay private, and files a browser cannot show are refused", async ({
 
 test("a video is stored with a still picture", async ({ page, person }) => {
   await page.goto("/memories/new");
-  // Records a real half-second video in the browser.
+  // Records a real short video in the browser.
   const bytes = await page.evaluate(async () => {
     const canvas = document.createElement("canvas");
     canvas.width = 320;
@@ -232,9 +232,11 @@ test("a video is stored with a still picture", async ({ page, person }) => {
     const stopped = new Promise((resolve) => {
       recorder.onstop = resolve;
     });
-    recorder.start();
-    for (let frame = 0; frame < 15; frame++) {
-      context?.fillRect(frame * 10, 0, 10, 180);
+    recorder.start(100);
+    // On a busy computer the first frames can come late, or not at all.
+    const size = () => chunks.reduce((total, chunk) => total + chunk.size, 0);
+    for (let frame = 0; frame < 300 && (frame < 15 || size() < 1000); frame++) {
+      context?.fillRect((frame * 10) % 320, 0, 10, 180);
       await new Promise((resolve) => setTimeout(resolve, 40));
     }
     recorder.stop();

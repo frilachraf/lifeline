@@ -2,18 +2,18 @@
 
 import { type Collection, collectionNameSchema } from "@lifeline/shared";
 import { Button, Icon, TextField } from "@lifeline/ui";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { browserRepository } from "@/lib/browser-repository";
 import { ConfirmButton } from "./confirm-dialog";
+import { usePlatform } from "./platform";
+import { useRefresh } from "./queries";
 
 export function CollectionManager({
   collections,
 }: {
   collections: (Collection & { memoryCount: number })[];
 }) {
-  const router = useRouter();
+  const { Link, repository } = usePlatform();
+  const refresh = useRefresh();
   const [renaming, setRenaming] = useState<string>();
   return (
     <div className="max-w-2xl">
@@ -32,7 +32,7 @@ export function CollectionManager({
               ) : (
                 <div className="flex flex-wrap items-center gap-2">
                   <Link
-                    href={{ pathname: "/memories", query: { collection: id } }}
+                    href={`/memories?collection=${id}`}
                     className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-[15px] hover:underline"
                   >
                     <Icon name="folder" />
@@ -49,8 +49,8 @@ export function CollectionManager({
                     title={`Delete “${name}”?`}
                     confirmLabel="Delete collection"
                     onConfirm={async () => {
-                      await browserRepository().removeCollection(id);
-                      router.refresh();
+                      await repository.removeCollection(id);
+                      await refresh();
                     }}
                   >
                     Its memories stay in your archive. They just won’t be in a collection.
@@ -79,7 +79,8 @@ function NameForm({
   submitLabel: string;
   onDone?: () => void;
 }) {
-  const router = useRouter();
+  const { repository } = usePlatform();
+  const refresh = useRefresh();
   const [value, setValue] = useState(name);
   const [error, setError] = useState<string>();
   const [isSaving, setIsSaving] = useState(false);
@@ -94,13 +95,13 @@ function NameForm({
         setIsSaving(true);
         setError(undefined);
         try {
-          await browserRepository().saveCollection({
+          await repository.saveCollection({
             id: id ?? crypto.randomUUID(),
             name: parsed.data,
           });
           setValue("");
           onDone?.();
-          router.refresh();
+          await refresh();
         } catch (problem) {
           setError((problem as Error).message);
         } finally {

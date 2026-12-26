@@ -1,13 +1,10 @@
+import { EmptyPage, MemoryGrid, Page, TYPE_LABELS, UndoDelete } from "@lifeline/features";
 import { filterMemories, isFiltering, MEMORY_TYPES, tagsIn } from "@lifeline/shared";
 import { Button, SelectField, TextField } from "@lifeline/ui";
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
 import { z } from "zod";
-import { UndoDelete } from "@/components/memory-actions";
-import { MemoryGrid } from "@/components/memory-link";
-import { EmptyPage, Page } from "@/components/page";
-import { TYPE_LABELS } from "@/lib/labels";
 import { getRepository } from "@/lib/repository";
 
 export const metadata: Metadata = { title: "Memories" };

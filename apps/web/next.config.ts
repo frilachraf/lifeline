@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
-  transpilePackages: ["@lifeline/database", "@lifeline/shared", "@lifeline/ui"],
+  transpilePackages: [
+    "@lifeline/database",
+    "@lifeline/features",
+    "@lifeline/shared",
+    "@lifeline/ui",
+  ],
   typedRoutes: true,
   poweredByHeader: false,
   async headers() {

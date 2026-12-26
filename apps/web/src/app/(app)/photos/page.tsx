@@ -1,6 +1,5 @@
+import { EmptyPage, MemoryGrid, Page } from "@lifeline/features";
 import type { Metadata } from "next";
-import { MemoryGrid } from "@/components/memory-link";
-import { EmptyPage, Page } from "@/components/page";
 import { getRepository } from "@/lib/repository";
 
 export const metadata: Metadata = { title: "Photo archive" };

@@ -1,10 +1,9 @@
+import { MemoryDetails, MemoryPageActions } from "@lifeline/features";
 import { memoryDates, memoryTitle } from "@lifeline/shared";
 import { Icon } from "@lifeline/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MemoryActions } from "@/components/memory-actions";
-import { MemoryDetails } from "@/components/memory-details";
 import { findMemory, getRepository } from "@/lib/repository";
 
 export async function generateMetadata({ params }: PageProps<"/memories/[id]">): Promise<Metadata> {
@@ -38,7 +37,7 @@ export default async function MemoryPage({ params }: PageProps<"/memories/[id]">
           memory={memory}
           collection={collections.find(({ id }) => id === memory.categoryId)}
         />
-        <MemoryActions memory={memory} />
+        <MemoryPageActions memory={memory} />
       </article>
     </main>
   );

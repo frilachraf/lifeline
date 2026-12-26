@@ -25,11 +25,14 @@ export function MemoryCard({
   memory,
   photo,
   className = "",
+  isCompact = false,
 }: {
   memory: Memory;
   /** The image, for photo and video memories. A blank print is shown without one. */
   photo?: ReactNode;
   className?: string;
+  /** Limits the text to a few lines, for places with a fixed height. */
+  isCompact?: boolean;
 }) {
   const title = memoryTitle(memory);
   const isPhoto = Boolean(photo) || memory.type === "photo" || memory.type === "video";
@@ -38,16 +41,29 @@ export function MemoryCard({
       {memory.type === "sticker" && !isPhoto ? (
         <div className="flex flex-col items-center gap-1 py-2 text-center font-hand">
           <Sticker name={stickerOf(memory) ?? "spark"} size={72} />
-          <span className={memory.title ? "text-xl leading-tight break-words" : "sr-only"}>
+          <span
+            className={
+              memory.title
+                ? `text-xl leading-tight break-words ${isCompact ? "line-clamp-2" : ""}`
+                : "sr-only"
+            }
+          >
             {title}
           </span>
         </div>
       ) : isPhoto ? (
-        <TapedPhoto caption={title}>{photo ?? <BlankPrint />}</TapedPhoto>
+        <TapedPhoto caption={isCompact ? <span className="line-clamp-1">{title}</span> : title}>
+          {photo ?? <BlankPrint />}
+        </TapedPhoto>
       ) : (
-        <PaperNote title={title} sticker={stickerOf(memory)}>
+        <PaperNote
+          title={isCompact ? <span className="line-clamp-2">{title}</span> : title}
+          sticker={stickerOf(memory)}
+        >
           {memory.title && memory.description && (
-            <span className="line-clamp-4">{memory.description}</span>
+            <span className={isCompact ? "line-clamp-2" : "line-clamp-4"}>
+              {memory.description}
+            </span>
           )}
         </PaperNote>
       )}

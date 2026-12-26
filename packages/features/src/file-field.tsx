@@ -3,7 +3,8 @@
 import { type Attachment, DISPLAYABLE_FILE_TYPES, fileProblem } from "@lifeline/shared";
 import { Icon } from "@lifeline/ui";
 import { useEffect, useId, useState } from "react";
-import { previewUrl } from "@/lib/media";
+import { previewPath } from "./media";
+import { usePlatform } from "./platform";
 
 /** A file that is waiting to be uploaded with the memory. */
 export interface PendingFile {
@@ -39,6 +40,11 @@ export function FileField({
   onRemovePending: (id: string) => void;
 }) {
   const id = useId();
+  const { mediaUrl } = usePlatform();
+  const savedUrl = (file: Attachment) => {
+    const path = previewPath(file);
+    return path && mediaUrl(path);
+  };
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block text-sm font-bold">
@@ -71,7 +77,7 @@ export function FileField({
             <Thumbnail
               key={file.id}
               name={file.fileName}
-              src={previewUrl(file)}
+              src={savedUrl(file)}
               onRemove={() => onRemoveSaved(file.id)}
             />
           ))}

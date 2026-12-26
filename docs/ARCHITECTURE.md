@@ -2,7 +2,7 @@
 
 > Every moment matters. Preserve your life, one memory at a time.
 
-Status: Phase 1 (foundation), the web part of Phase 2 (UI foundation) and Phase 3 (memories) are implemented. The Expo and Tauri skeletons of Phase 2 are not. Sections marked _planned_ describe agreed design, not existing code.
+Status: Phase 1 (foundation), the web part of Phase 2 (UI foundation), Phase 3 (memories) and Phase 4 (timeline) are implemented. The Expo and Tauri skeletons of Phase 2 are not. Sections marked _planned_ describe agreed design, not existing code.
 
 ## 1. Overview
 
@@ -42,16 +42,18 @@ Principles:
 
 ## 2. Libraries
 
-| Area            | Choice                                                                                              |
-| --------------- | --------------------------------------------------------------------------------------------------- |
-| Monorepo        | pnpm workspaces, Turborepo, TypeScript, Biome, Vitest                                               |
-| Web             | Next.js App Router, React, Tailwind CSS 4, `@supabase/ssr`                                          |
-| Validation      | Zod                                                                                                 |
-| State           | TanStack Query (async reads), Zustand (zoom, selection, filters) — _Phase 2–4_                      |
-| Timeline editor | DOM cards with a custom date scale; `@use-gesture/react` for drag, resize and pinch — _Phase 4_     |
-| Desktop         | Tauri 2, `tauri-plugin-sql` (SQLite), `tauri-plugin-fs`, `tauri-plugin-dialog` — _Phase 4–5_        |
-| Mobile          | Expo, Expo Router, `expo-sqlite`, `expo-image-picker`, `expo-secure-store`, FlashList — _Phase 2–5_ |
-| Widget          | `react-native-android-widget` — _Phase 6_                                                           |
+| Area            | Choice                                                                                                                  |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Monorepo        | pnpm workspaces, Turborepo, TypeScript, Biome, Vitest                                                                   |
+| Web             | Next.js App Router, React, Tailwind CSS 4, `@supabase/ssr`                                                              |
+| Validation      | Zod                                                                                                                     |
+| State           | TanStack Query (async reads), Zustand (zoom, selection, filters) — _Phase 2–4_                                          |
+| Timeline editor | DOM cards with a custom date scale; pointer events for moving and resizing, HTML drag and drop for new things and files |
+| Desktop         | Tauri 2, `tauri-plugin-sql` (SQLite), `tauri-plugin-fs`, `tauri-plugin-dialog` — _Phase 4–5_                            |
+| Mobile          | Expo, Expo Router, `expo-sqlite`, `expo-image-picker`, `expo-secure-store`, FlashList — _Phase 2–5_                     |
+| Widget          | `react-native-android-widget` — _Phase 6_                                                                               |
+
+No drag-and-drop library is used either. Dragging here means turning pixels into dates while the board scrolls under the pointer, which the available libraries do not do for us.
 
 The timeline uses DOM elements, not a canvas library. Cards contain text, images and form controls that need to be selectable and accessible, and only the visible date window is mounted, so the element count stays small.
 
@@ -140,12 +142,17 @@ The engine keeps the last synced copy of each row and performs a three-way merge
 
 **Mobile** — designed separately (Figma frames 04–06): vertical timeline with newest first, quick add as a single form, and calendar. The Figma frames have no bottom navigation, while the brief asks for one; Phase 2 adds it in the same visual style.
 
-### Timeline rendering (_Phase 4_)
+### Timeline rendering
 
 - One pure function pair, `dateToX` and `xToDate`, defines the scale in pixels per day. Zoom only changes that number and keeps the date under the cursor fixed.
 - Tick density (years, months, days) follows pixels per day.
-- Memories are indexed by start date. Only those overlapping the viewport plus a margin are mounted, and dense areas collapse into a counted stack.
-- Intervals are packed into lanes by a greedy algorithm so bars never overlap.
+- Every card gets a row once per zoom level. Only cards near the viewport are mounted, so 5,000 memories scroll smoothly. Where all rows are full, cards share a counted stack, which opens as a list.
+- Intervals are packed into lanes by a greedy algorithm so bars never overlap. A period without an end reaches today.
+- Approximate dates move and resize by whole months or years.
+- A change is shown at once and saved behind. If saving fails, the memory goes back and the person is told.
+- Phones render a different component, `VerticalTimeline`, which adds memories as you scroll.
+
+The free-form "workspace" board in the Figma file is not in the brief and has not been built.
 
 ## 6. Android widget (_Phase 6_)
 
@@ -160,21 +167,19 @@ A real home-screen widget, registered in the manifest as an `AppWidgetProvider` 
 ## 7. UI component hierarchy
 
 ```
-(app)/layout
-├─ IndexNav               desktop sidebar
-├─ BottomNav              phones; collections are reached through Memories
-├─ Page                   header, board and footer; later SearchButton, AddMemoryButton, ViewToggle
-├─ MemoryLink, MemoryGrid MemoryCard wrapped in a link
-├─ TimelineBoard          (Phase 4)
-│  ├─ InkAxis             YearTick, MonthTick, DayTick, TodayMarker
-│  ├─ IntervalLane        IntervalBar + resize handles
-│  ├─ MemoryLayer         MemoryCard: TapedPhoto | PaperNote | StickerMark | Milestone
-│  └─ FloatingTools       add, photo, note, sticker, zoom
-├─ WorkspaceBoard         loose-leaf arrangement of the same MemoryCard
-├─ MemoryDetailPanel      view and edit form
-└─ StatusFooter           count, range, sync state
+packages/features            React, no Next.js. Used by web and desktop.
+├─ PlatformProvider          what differs per app: repository, file addresses, links, navigation
+├─ AppShell                  IndexNav and TimelineIndex (years, collections, tags), BottomNav
+├─ Page                      header, board and footer
+├─ TimelineScreen
+│  ├─ TimelineBoard          axis, period bars, cards, floating tools
+│  ├─ Inspector              details, form, or a pile of memories to choose from
+│  └─ VerticalTimeline       phones
+├─ MemoryForm                FileField, TagField, sticker picker
+├─ MemoryDetails, MemoryActions
+└─ MemoryGrid, CollectionManager
 
-packages/ui: Button, TextField, Icon, Sticker, Wordmark, TapedPhoto, PaperNote, MemoryCard
+packages/ui                  Button, fields, Icon, Sticker, Wordmark, TapedPhoto, PaperNote, MemoryCard
 ```
 
 ## 8. Phases

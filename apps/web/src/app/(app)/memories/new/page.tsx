@@ -1,7 +1,6 @@
+import { MemoryEditor, Page } from "@lifeline/features";
 import { isLocalDate, tagsIn } from "@lifeline/shared";
 import type { Metadata } from "next";
-import { MemoryEditor } from "@/components/memory-editor";
-import { Page } from "@/components/page";
 import { getRepository } from "@/lib/repository";
 
 export const metadata: Metadata = { title: "A new memory" };

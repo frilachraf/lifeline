@@ -23,3 +23,5 @@ apps/mobile/ios/
 playwright-report/
 test-results/
 dist-test/
+
+.vercel

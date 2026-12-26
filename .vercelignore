@@ -1,0 +1,16 @@
+# What the website does not need. With this file, `vercel deploy` no longer reads .gitignore.
+/installers
+/supabase
+/apps/desktop/src-tauri
+/apps/mobile/android
+/apps/mobile/e2e
+node_modules
+.next
+.turbo
+.expo
+dist
+dist-test
+test-results
+playwright-report
+.env*
+!.env.example

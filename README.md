@@ -119,6 +119,13 @@ Any host for Next.js works. With [Vercel](https://vercel.com):
 1. Import this repository and choose `apps/web` as the root directory.
 2. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 3. Deploy, then set the site URL in Supabase to the new address.
+4. Choose the function region closest to the database.
+
+The website is at <https://lifeline-three-beta.vercel.app>. Pushing does not update it. To publish what is in this folder:
+
+```sh
+npx vercel deploy --prod
+```
 
 ## Keep your memories safe
 

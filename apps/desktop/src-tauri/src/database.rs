@@ -92,7 +92,8 @@ pub fn db_select(
     sql: String,
     params: Vec<Param>,
 ) -> Result<Vec<Map<String, Value>>> {
-    select(&database.0.lock().map_err(text)?, &sql, &params)
+    let connection = database.0.lock().map_err(text)?;
+    select(&connection, &sql, &params)
 }
 
 #[tauri::command(async)]

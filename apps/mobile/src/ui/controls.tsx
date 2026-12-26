@@ -15,8 +15,7 @@ import { FONTS, type Palette, useColors } from "./theme";
 const TEXT = StyleSheet.create({
   display: { fontFamily: FONTS.display, fontSize: 38, lineHeight: 46 },
   heading: { fontFamily: FONTS.display, fontSize: 24, lineHeight: 31 },
-  // The last letter leans out of its box.
-  hand: { fontFamily: FONTS.hand, fontSize: 22, lineHeight: 27, paddingRight: 4 },
+  hand: { fontFamily: FONTS.hand, fontSize: 22, lineHeight: 27 },
   body: { fontFamily: FONTS.body, fontSize: 16, lineHeight: 25 },
   label: { fontFamily: FONTS.bold, fontSize: 14, lineHeight: 20 },
   small: { fontFamily: FONTS.body, fontSize: 14, lineHeight: 20 },

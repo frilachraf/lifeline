@@ -110,7 +110,11 @@ export function goBack() {
 export function Empty({ title, children }: { title: string; children: string }) {
   return (
     <View style={{ paddingVertical: 48, paddingHorizontal: 32, alignItems: "center", gap: 8 }}>
-      <Text kind="hand" style={{ fontSize: 28, lineHeight: 34, textAlign: "center" }}>
+      <Text
+        kind="hand"
+        // The full width: Android cuts off the last letter, which leans out of a tight box.
+        style={{ fontSize: 28, lineHeight: 34, textAlign: "center", alignSelf: "stretch" }}
+      >
         {title}
       </Text>
       <Text color="inkSoft" style={{ textAlign: "center" }}>

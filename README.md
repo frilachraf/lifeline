@@ -8,20 +8,14 @@ It runs as a website, a Windows app and an Android app with a home-screen widget
 
 ## Run the website locally
 
-You need Node 22+, pnpm 10 and Docker. The Supabase images take about 5 GB of disk space.
+You need Node 22+ and pnpm 10. Copy `apps/web/.env.example` to `apps/web/.env.local`, then:
 
 ```sh
 pnpm install
-pnpm db:start
-```
-
-Copy `apps/web/.env.example` to `apps/web/.env.local`. Fill in the publishable key shown by `pnpm exec supabase status`, then:
-
-```sh
 pnpm dev
 ```
 
-Open http://localhost:3000 and create an account, or use the demo account: `demo@lifeline.test` / `lifeline-demo`. Emails sent locally appear at http://localhost:54324.
+Open http://localhost:3000. It uses the online Supabase project, so you see the same memories as on the live website, and **changes made here are real**.
 
 ## Windows app
 
@@ -57,11 +51,13 @@ The APK is signed with the public debug key from the Expo template. That is fine
 Create the account on the website. The apps only sign in. They ask for the server's address and publishable key, unless these were filled in when the app was built:
 
 - on GitHub, with the repository variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`
-- locally, with the `.env.example` file of each app
+- locally, with the `.env.local` file of each app, copied from its `.env.example`
 
 A phone reaches a Supabase on your computer at `http://` and the computer's address on your network, such as `http://192.168.1.20:54321`.
 
 ## Commands
+
+The tests create and delete accounts, so they use a separate Supabase on your computer and refuse any other. It needs Docker, about 5 GB of disk space, and `pnpm db:start`. The apps do not use it.
 
 | Command                                    | What it does                                                                      |
 | ------------------------------------------ | --------------------------------------------------------------------------------- |
@@ -69,7 +65,7 @@ A phone reaches a Supabase on your computer at `http://` and the computer's addr
 | `pnpm typecheck`                           | Type-check every package                                                          |
 | `pnpm test`                                | Unit tests                                                                        |
 | `pnpm test:integration`                    | Database, security and Storage tests against local Supabase                       |
-| `pnpm build`, then `pnpm test:e2e`         | Browser tests, using Microsoft Edge                                               |
+| `pnpm test:e2e`                            | Builds the website for local Supabase and tests it in Microsoft Edge              |
 | `pnpm --filter @lifeline/desktop test:e2e` | The Windows app's screens, in Edge                                                |
 | `apps/mobile/e2e/run.sh lifeline.apk`      | Uses the Android app in a running emulator, next to local Supabase. Needs Maestro |
 | `pnpm db:reset`                            | Recreate the **local** database from migrations and seed data                     |

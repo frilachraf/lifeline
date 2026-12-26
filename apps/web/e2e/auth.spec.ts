@@ -56,7 +56,7 @@ test("sign up, confirm, set a birthday, sign out and reset the password", async 
   await expect(page.getByRole("heading", { name: "My timeline" })).toBeVisible();
   await expect(page.getByText("The first page is still blank")).toBeVisible();
   await page.goto("/settings");
-  await expect(page.getByText("29 February 2004")).toBeVisible();
+  await expect(page.getByLabel("When were you born?")).toHaveValue("2004-02-29");
 
   await signOut(page);
   await page.goto("/");

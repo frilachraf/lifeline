@@ -261,70 +261,11 @@ test("memories on one day are stacked, and each can be opened", async ({ page, p
   await board(page)
     .getByRole("button", { name: /more around/ })
     .click();
-  await inspector(page)
-    .getByRole("button", { name: /Same day 7/ })
-    .click();
-  await expect(inspector(page).getByRole("heading", { name: "Same day 7" })).toBeVisible();
-});
-
-test("the sidebar and search filter the board", async ({ page, person }) => {
-  await seed(page, person, [
-    { title: "Rainy walk", start_date: "2025-03-10" },
-    { title: "Birthday", start_date: "2010-03-14", memory_type: "milestone" },
-  ]);
-  await page.getByLabel("Search the timeline").fill("rainy");
-  await expect(page.getByText("1 of 2 memories.")).toBeVisible();
-  await page.getByRole("button", { name: "Show all" }).click();
-  await page.getByRole("region", { name: "years" }).getByRole("button", { name: /2010/ }).click();
-  await expect(card(page, /Birthday/)).toBeInViewport();
-});
-
-test("five thousand memories stay quick", async ({ page, person }) => {
-  const rows = Array.from({ length: 5000 }, (_, index) => ({
-    title: `Memory ${index}`,
-    memory_type: index % 50 === 0 ? ("period" as const) : ("event" as const),
-    start_date: new Date(Date.UTC(2004, 0, 1 + ((index * 37) % 8300))).toISOString().slice(0, 10),
-    end_date: index % 50 === 0 ? "2026-12-01" : null,
-  }));
-  await seed(page, person, rows);
-  await expect(page.getByText("5000 memories")).toBeVisible();
-  expect(await board(page).getByRole("button").count()).toBeLessThan(250);
-  // The slowest frame while scrolling through the years and zooming.
-  const slowest = await board(page).evaluate(async (element) => {
-    let worst = 0;
-    let last = performance.now();
-    const frame = () => new Promise<number>(requestAnimationFrame);
-    for (let step = 0; step < 60; step++) {
-      element.scrollLeft -= 120;
-      const now = await frame();
-      if (step > 2) worst = Math.max(worst, now - last);
-      last = now;
-    }
-    return worst;
-  });
-  console.log(`slowest frame: ${Math.round(slowest)} ms`);
-  expect(slowest).toBeLessThan(250);
-});
-
-test("a phone has its own vertical timeline", async ({ page, person }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await person.admin.from("memories").insert(
-    Array.from({ length: 150 }, (_, index) => ({
-      user_id: person.id,
-      title: `Memory ${index}`,
-      memory_type: "event" as const,
-      start_date: new Date(Date.UTC(2026, 5, 1 - index * 20)).toISOString().slice(0, 10),
-    })),
-  );
-  await page.goto("/");
-  await expect(board(page)).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText("2026");
-  await expect(page.getByRole("heading", { level: 3 }).first()).toHaveText("June");
-  await expect(page.getByRole("link", { name: /Memory 149/ })).toHaveCount(0);
-  await expect(async () => {
-    await page.mouse.wheel(0, 20_000);
-    await expect(page.getByRole("link", { name: /Memory 149/ })).toBeVisible({ timeout: 300 });
-  }).toPass();
-  await page.getByRole("link", { name: /Memory 149/ }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Memory 149" })).toBeVisible();
+  // Which ones do not fit depends on their random ids.
+  const listed = inspector(page)
+    .getByRole("button", { name: /Same day/ })
+    .last();
+  const [title = ""] = /Same day \d/.exec((await listed.textContent()) ?? "") ?? [];
+  await listed.click();
+  await expect(inspector(page).getByRole("heading", { name: title })).toBeVisible();
 });

@@ -4,10 +4,8 @@ import type { MemoryChanges } from "@lifeline/database";
 import type { Memory } from "@lifeline/shared";
 import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
+import { collectionsKey, memoriesKey } from "./keys";
 import { usePlatform } from "./platform";
-
-export const memoriesKey = ["memories"];
-export const collectionsKey = ["collections"];
 
 export function useMemories() {
   const { repository } = usePlatform();

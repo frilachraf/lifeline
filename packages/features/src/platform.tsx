@@ -20,6 +20,8 @@ export interface Platform {
   navigate: (href: string, options?: { replace?: boolean }) => void;
   /** The current address, such as "/calendar". */
   path: string;
+  /** Opens the full-size file, where a new browser tab is not how that works. */
+  openFile?: (path: string) => void;
   /** Called after a change, for screens that are not kept up to date by queries. */
   refresh: () => void;
 }

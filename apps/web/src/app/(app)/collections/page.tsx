@@ -1,4 +1,4 @@
-import { CollectionManager, Page } from "@lifeline/features";
+import { CollectionsScreen } from "@lifeline/features";
 import type { Metadata } from "next";
 import { getRepository } from "@/lib/repository";
 
@@ -10,14 +10,5 @@ export default async function CollectionsPage() {
     repository.list(),
     repository.listCollections(),
   ]);
-  return (
-    <Page title="Collections" subtitle="Pages that belong together.">
-      <CollectionManager
-        collections={collections.map((collection) => ({
-          ...collection,
-          memoryCount: memories.filter(({ categoryId }) => categoryId === collection.id).length,
-        }))}
-      />
-    </Page>
-  );
+  return <CollectionsScreen memories={memories} collections={collections} />;
 }

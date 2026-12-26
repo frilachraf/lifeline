@@ -7,7 +7,7 @@ import { usePlatform } from "./platform";
 
 /** Everything about a memory below its title and date. */
 export function MemoryDetails({ memory, collection }: { memory: Memory; collection?: Collection }) {
-  const { Link, mediaUrl } = usePlatform();
+  const { Link, mediaUrl, openFile } = usePlatform();
   const sticker = stickerOf(memory);
   const previewUrl = (file: Attachment) => {
     const path = previewPath(file);
@@ -34,7 +34,16 @@ export function MemoryDetails({ memory, collection }: { memory: Memory; collecti
                   className="w-full"
                 />
               ) : (
-                <a href={mediaUrl(file.path)} target="_blank" rel="noreferrer">
+                <a
+                  href={mediaUrl(file.path)}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={(event) => {
+                    if (!openFile) return;
+                    event.preventDefault();
+                    openFile(file.path);
+                  }}
+                >
                   {/* biome-ignore lint/performance/noImgElement: private, already small, and its shape is not known */}
                   <img
                     src={previewUrl(file)}

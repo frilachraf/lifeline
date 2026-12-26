@@ -7,3 +7,4 @@ export * from "./month";
 export * from "./profile";
 export * from "./search";
 export * from "./timeline";
+export * from "./zip";

@@ -1,5 +1,4 @@
-import { MemoryEditor, Page } from "@lifeline/features";
-import { memoryTitle, tagsIn } from "@lifeline/shared";
+import { EditMemoryScreen } from "@lifeline/features";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { findMemory, getRepository } from "@/lib/repository";
@@ -14,11 +13,5 @@ export default async function EditMemoryPage({ params }: PageProps<"/memories/[i
     repository.list(),
     repository.listCollections(),
   ]);
-  return (
-    <Page title="Edit memory" subtitle={memoryTitle(memory)} closeHref={`/memories/${memory.id}`}>
-      <div className="max-w-[440px]">
-        <MemoryEditor memory={memory} collections={collections} knownTags={tagsIn(memories)} />
-      </div>
-    </Page>
-  );
+  return <EditMemoryScreen memory={memory} memories={memories} collections={collections} />;
 }

@@ -7,6 +7,7 @@ import {
   signUpSchema,
 } from "@lifeline/shared";
 import type { AuthError } from "@supabase/supabase-js";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { type FormState, failed, invalid } from "@/lib/form-state";
 import { safeRedirect } from "@/lib/routes";
@@ -33,6 +34,16 @@ function describe(error: AuthError): string {
   }
 }
 
+/**
+ * Where Supabase's standard emails lead back to. The emails in supabase/templates
+ * have their own links and do not use it. Supabase only accepts addresses on the
+ * project's list of redirect URLs.
+ */
+async function emailLink(next: string): Promise<string | undefined> {
+  const origin = (await headers()).get("origin");
+  return origin ? `${origin}/auth/confirm?${new URLSearchParams({ next })}` : undefined;
+}
+
 export async function signIn(_: FormState, formData: FormData): Promise<FormState> {
   const input = signInSchema.safeParse(Object.fromEntries(formData));
   if (!input.success) return invalid(input.error, formData);
@@ -50,7 +61,7 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName } },
+    options: { data: { full_name: fullName }, emailRedirectTo: await emailLink("/") },
   });
   if (error) return failed(describe(error), formData);
   // Only when email confirmation is turned off in the Supabase project.
@@ -64,7 +75,9 @@ export async function sendResetLink(_: FormState, formData: FormData): Promise<F
   const input = forgotPasswordSchema.safeParse(Object.fromEntries(formData));
   if (!input.success) return invalid(input.error, formData);
   const supabase = await createClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(input.data.email);
+  const { error } = await supabase.auth.resetPasswordForEmail(input.data.email, {
+    redirectTo: await emailLink("/reset-password"),
+  });
   if (error) return failed(describe(error), formData);
   return { done: true, values: { email: input.data.email } };
 }

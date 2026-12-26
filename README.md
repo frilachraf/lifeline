@@ -104,10 +104,10 @@ docs                  Architecture
    ```
 
 3. In the dashboard, under **Authentication**:
-   - Set the site URL to your web address.
+   - Set the site URL to your web address, and add that address followed by `/**` to the redirect URLs.
    - Set the minimum password length to 10.
-   - Paste `supabase/templates/confirmation.html` and `recovery.html` into the "Confirm signup" and "Reset password" templates. The default templates do not work with this app's `/auth/confirm` route.
-   - Add an SMTP provider before relying on email. The built-in sender is heavily limited.
+   - Add an SMTP provider before other people sign up. Supabase's built-in sender only writes to members of your Supabase team, and only a few times an hour.
+   - Optional, and only with your own SMTP provider or a paid plan: paste `supabase/templates/confirmation.html` and `recovery.html` into the "Confirm signup" and "Reset password" templates. The standard emails work too, but their links only sign you in when opened in the browser that asked for them.
 4. Set the two variables from `apps/web/.env.example` wherever the website is hosted.
 
 Never put the secret or `service_role` key in an app. Nothing here needs it except the local tests, which read it from the local stack.

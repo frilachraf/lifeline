@@ -1,0 +1,20 @@
+appId: app.lifeline.archive
+---
+# With an account but without a connection: shown at once, sent later.
+- launchApp:
+    stopApp: false
+- tapOn: "Timeline"
+- extendedWaitUntil:
+    visible: "Offline.*"
+    timeout: 30000
+- tapOn: "Add memory"
+- tapOn: "Description"
+- inputText: "Written in the tunnel"
+- tapOn: "Save memory"
+- extendedWaitUntil:
+    visible: "Make it a favourite"
+    timeout: 20000
+- tapOn: "Back"
+- assertVisible: "Written in the tunnel.*"
+- assertVisible: "Offline, .* waiting"
+- takeScreenshot: 15-offline

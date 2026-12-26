@@ -1,0 +1,31 @@
+appId: app.lifeline.archive
+---
+# What was written without an account goes to the account.
+- launchApp
+- tapOn: "Settings"
+- tapOn: "Email"
+- inputText: ${TEST_EMAIL}
+- tapOn: "Password"
+- inputText: ${TEST_PASSWORD}
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Server address"
+    direction: DOWN
+- tapOn: "Server address"
+- inputText: ${TEST_URL}
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Publishable key"
+    direction: DOWN
+- tapOn: "Publishable key"
+- inputText: ${TEST_KEY}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: "Sign in"
+    direction: DOWN
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "Everything is synced"
+    timeout: 45000
+- takeScreenshot: 13-synced

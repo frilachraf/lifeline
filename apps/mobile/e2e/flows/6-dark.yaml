@@ -1,0 +1,11 @@
+appId: app.lifeline.archive
+---
+- launchApp
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Dark"
+    direction: DOWN
+- tapOn: "Dark"
+- takeScreenshot: 16-dark-settings
+- tapOn: "Timeline"
+- takeScreenshot: 17-dark-timeline

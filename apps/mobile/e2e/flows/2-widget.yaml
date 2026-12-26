@@ -1,0 +1,36 @@
+appId: app.lifeline.archive
+---
+- launchApp
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Put the widget on my home screen"
+    direction: DOWN
+- tapOn: "Put the widget on my home screen"
+- extendedWaitUntil:
+    visible: "Add to home screen|Add automatically|ADD AUTOMATICALLY"
+    timeout: 20000
+- takeScreenshot: 08-add-widget
+- tapOn: "Add to home screen|Add automatically|ADD AUTOMATICALLY"
+- pressKey: Home
+- extendedWaitUntil:
+    visible: "Add memory"
+    timeout: 30000
+- takeScreenshot: 09-home-screen
+- tapOn: "Add memory"
+- extendedWaitUntil:
+    visible: "Today, .*"
+    timeout: 30000
+- takeScreenshot: 10-quick-add
+- inputText: "First snow on the balcony"
+- tapOn: "Save"
+# Saving goes back to where the person was.
+- extendedWaitUntil:
+    visible: "Add a memory to Lifeline|Add memory"
+    timeout: 20000
+- assertNotVisible: "Description"
+- takeScreenshot: 11-back-home
+- launchApp:
+    stopApp: false
+- tapOn: "Timeline"
+- assertVisible: "First snow on the balcony.*"
+- takeScreenshot: 12-saved

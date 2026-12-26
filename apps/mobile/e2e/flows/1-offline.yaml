@@ -1,0 +1,67 @@
+appId: app.lifeline.archive
+---
+# No account and no connection.
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "The first page is still blank"
+    timeout: 60000
+- takeScreenshot: 01-empty
+- tapOn: "Add memory"
+- tapOn: "Choose photographs"
+- extendedWaitUntil:
+    visible: "Photo taken on.*"
+    timeout: 20000
+- tapOn:
+    text: "Photo taken on.*"
+    index: 0
+- tapOn: "Add.*"
+- extendedWaitUntil:
+    visible: "Remove .*"
+    timeout: 15000
+- tapOn: "Title \\(optional\\)"
+- inputText: "A walk by the sea"
+- tapOn: "Description"
+- inputText: "Cold wind and warm bread."
+- takeScreenshot: 02-form
+- tapOn: "Save memory"
+- extendedWaitUntil:
+    visible: "Make it a favourite"
+    timeout: 20000
+- assertVisible: "A walk by the sea"
+- tapOn: "Make it a favourite"
+- assertVisible: "Remove from favourites"
+- takeScreenshot: 03-memory
+- tapOn: "Back"
+- assertVisible: "A walk by the sea.*favourite.*1 file"
+- assertVisible: "Only on this phone"
+- takeScreenshot: 04-timeline
+# Still there after a restart.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "A walk by the sea.*favourite.*1 file"
+    timeout: 30000
+- tapOn: "Calendar"
+- assertVisible: "A walk by the sea"
+- takeScreenshot: 05-calendar
+- tapOn: "Gallery"
+- assertVisible: "A walk by the sea.*"
+- takeScreenshot: 06-gallery
+# Editing, and finding it again.
+- tapOn: "A walk by the sea.*"
+- tapOn: "Edit"
+- tapOn: "Title \\(optional\\)"
+- eraseText: 40
+- inputText: "Winter sea"
+- tapOn: "Save changes"
+- extendedWaitUntil:
+    visible: "Remove from favourites"
+    timeout: 20000
+- assertVisible: "Winter sea"
+- tapOn: "Back"
+- tapOn: "Search memories"
+- inputText: "bread"
+- assertVisible: "1 of 1 memories"
+- assertVisible: "Winter sea.*"
+- takeScreenshot: 07-search

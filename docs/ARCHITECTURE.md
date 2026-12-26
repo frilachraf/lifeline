@@ -52,9 +52,9 @@ Principles:
 | Validation      | Zod                                                                                                                     |
 | State           | TanStack Query (async reads), Zustand (zoom, selection, filters)                                                        |
 | Timeline editor | DOM cards with a custom date scale; pointer events for moving and resizing, HTML drag and drop for new things and files |
-| Desktop         | Tauri 2, `rusqlite` with SQLite built in |
-| Mobile          | Expo, Expo Router, `expo-sqlite`, `expo-file-system`, `expo-image-picker`, `expo-background-task` |
-| Widget          | `react-native-android-widget` |
+| Desktop         | Tauri 2, `rusqlite` with SQLite built in                                                                                |
+| Mobile          | Expo, Expo Router, `expo-sqlite`, `expo-file-system`, `expo-image-picker`, `expo-background-task`                       |
+| Widget          | `react-native-android-widget`                                                                                           |
 
 No drag-and-drop library is used either. Dragging here means turning pixels into dates while the board scrolls under the pointer, which the available libraries do not do for us.
 
@@ -138,11 +138,11 @@ The engine keeps the last synced copy of each row and merges three ways:
 
 ### What each platform provides
 
-| Interface      | Windows                          | Android                         |
-| -------------- | -------------------------------- | ------------------------------- |
-| `SqlDatabase`  | `rusqlite`, through Rust commands | `expo-sqlite`                   |
-| `FileStore`    | app data folder, through Rust    | `expo-file-system`              |
-| `Connectivity` | the window's online events       | `expo-network`, and app return  |
+| Interface      | Windows                           | Android                        |
+| -------------- | --------------------------------- | ------------------------------ |
+| `SqlDatabase`  | `rusqlite`, through Rust commands | `expo-sqlite`                  |
+| `FileStore`    | app data folder, through Rust     | `expo-file-system`             |
+| `Connectivity` | the window's online events        | `expo-network`, and app return |
 
 The same tests run the engine against a fake server, where the connection breaks at every request and three devices edit at random, and against a real local Supabase.
 
@@ -199,10 +199,10 @@ packages/ui                  Button, fields, Icon, Sticker, Wordmark, TapedPhoto
 
 ## 8. Builds and tests
 
-| What                 | Where                                                                                                                                                         |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Windows installer    | `.github/workflows/desktop.yml` builds it and runs the Rust tests                                                                                             |
-| Android APK          | `.github/workflows/android.yml` builds it, installs it in an emulator next to a local Supabase, and uses the app and the widget there                        |
-| Website              | Playwright on the production build, including axe for WCAG 2.2 AA in light and dark, and an archive of 5,000 memories                                        |
-| Windows app's window | Playwright, with a stand-in for the Rust commands that uses SQLite in Node                                                                                    |
-| Database             | Integration tests of every policy, trigger and Storage rule                                                                                                   |
+| What                 | Where                                                                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Windows installer    | `.github/workflows/desktop.yml` builds it and runs the Rust tests                                                                     |
+| Android APK          | `.github/workflows/android.yml` builds it, installs it in an emulator next to a local Supabase, and uses the app and the widget there |
+| Website              | Playwright on the production build, including axe for WCAG 2.2 AA in light and dark, and an archive of 5,000 memories                 |
+| Windows app's window | Playwright, with a stand-in for the Rust commands that uses SQLite in Node                                                            |
+| Database             | Integration tests of every policy, trigger and Storage rule                                                                           |

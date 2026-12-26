@@ -8,7 +8,8 @@
     "build": "vite build",
     "build:desktop": "tauri build",
     "typecheck": "tsc",
-    "test:e2e": "vite build --mode test --outDir dist-test && playwright test"
+    "test:e2e": "vite build --mode test --outDir dist-test && playwright test",
+    "test:app": "node e2e/real-app.ts"
   },
   "dependencies": {
     "@fontsource-variable/caveat": "^6.0.0",

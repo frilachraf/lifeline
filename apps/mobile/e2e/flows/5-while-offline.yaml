@@ -17,6 +17,10 @@ appId: app.lifeline.archive
     visible: "Make it a favourite"
     timeout: 20000
 - tapOn: "Back"
-- assertVisible: "Written in the tunnel.*"
 - assertVisible: "Offline, .* waiting"
 - takeScreenshot: 15-offline
+# Memories of the same day have no fixed order, so it can be further down.
+- scrollUntilVisible:
+    element: "Written in the tunnel.*"
+    direction: DOWN
+    timeout: 45000

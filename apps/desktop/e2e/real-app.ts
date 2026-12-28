@@ -1,5 +1,6 @@
 // Drives the real Windows app, with its Rust code, next to the local Supabase:
 //   node e2e/real-app.ts path/to/lifeline.exe
+// Build it without a server in .env.local, so that the sign-in form asks for one.
 // The archive goes to a temporary folder. Your own is not touched.
 import assert from "node:assert/strict";
 import { type ChildProcess, execSync, spawn } from "node:child_process";
@@ -110,8 +111,7 @@ try {
   await goTo(page, "Settings");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
-  if (!(await page.getByLabel("Address").isVisible())) await page.getByText("Server").click();
-  await page.getByLabel("Address").fill(stack.API_URL);
+  await page.getByLabel("Server address").fill(stack.API_URL);
   await page.getByLabel("Publishable key").fill(stack.PUBLISHABLE_KEY ?? stack.ANON_KEY);
   await page.getByRole("button", { name: "Sign in" }).click();
   await says(page, "Everything is synced");

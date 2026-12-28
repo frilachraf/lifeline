@@ -13,8 +13,8 @@ export interface ArchiveOptions {
   connectivity: Connectivity;
   deviceName: string;
   keepOriginals: boolean;
-  /** Used until the person enters another one. */
-  defaultServer?: Server | null;
+  /** The server this app was built for. Without it, the sign-in form asks for one. */
+  builtInServer?: Server | null;
 }
 
 export interface ArchiveStatus extends SyncStatus {
@@ -61,8 +61,12 @@ export class Archive {
     const store = await LocalStore.open(options.db);
     const archive = new Archive(store, options);
     const saved = JSON.parse((await store.meta(SERVER)) ?? "null") as Server | null;
-    await archive.connect(saved ?? options.defaultServer ?? null);
+    await archive.connect(saved ?? options.builtInServer ?? null);
     return archive;
+  }
+
+  get builtInServer(): Server | null {
+    return this.options.builtInServer ?? null;
   }
 
   getStatus = (): ArchiveStatus => this.status;
@@ -106,7 +110,7 @@ export class Archive {
     }
     if (!this.client) throw new Error("No server.");
     const { data, error } = await this.client.auth.signInWithPassword({ email, password });
-    if (error) throw new Error(signInProblem(error));
+    if (error) throw new Error(signInProblem(error, Boolean(this.builtInServer)));
     await this.store.write((changes) => changes.meta(SERVER, JSON.stringify(server)));
     this.update({ email: data.user.email ?? null });
     void this.engine.sync();
@@ -177,7 +181,10 @@ export class Archive {
   }
 }
 
-function signInProblem(error: { code?: string; status?: number }): string {
+function signInProblem(
+  error: { code?: string; status?: number },
+  hasBuiltInServer: boolean,
+): string {
   switch (error.code) {
     case "invalid_credentials":
       return "That email and password don’t match.";
@@ -186,7 +193,11 @@ function signInProblem(error: { code?: string; status?: number }): string {
     case "over_request_rate_limit":
       return "Too many attempts. Wait a few minutes, then try again.";
   }
+  // Someone who never chose a server cannot check its address or key.
+  if (!error.status && hasBuiltInServer) {
+    return "We couldn’t reach Lifeline. Check your connection, then try again.";
+  }
   if (!error.status) return "We couldn’t reach the server. Check the address and your connection.";
-  if (error.status === 401) return "The server doesn’t accept this key.";
+  if (error.status === 401 && !hasBuiltInServer) return "The server doesn’t accept this key.";
   return "We couldn’t sign you in. Please try again.";
 }

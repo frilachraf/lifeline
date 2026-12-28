@@ -127,6 +127,7 @@ const signInSchema = z.object({
 });
 
 function SignInForm({ archive }: { archive: Archive }) {
+  const { builtInServer } = archive;
   const { server, email } = useArchiveStatus(archive);
   const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   const [error, setError] = useState<string>();
@@ -134,7 +135,10 @@ function SignInForm({ archive }: { archive: Archive }) {
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const input = signInSchema.safeParse(Object.fromEntries(new FormData(event.currentTarget)));
+    const input = signInSchema.safeParse({
+      ...Object.fromEntries(new FormData(event.currentTarget)),
+      ...builtInServer,
+    });
     setErrors(input.success ? {} : z.flattenError(input.error).fieldErrors);
     setError(undefined);
     if (!input.success) return;
@@ -148,7 +152,6 @@ function SignInForm({ archive }: { archive: Archive }) {
     }
   }
 
-  const serverError = errors.url ?? errors.key;
   return (
     <form onSubmit={signIn} noValidate className="mt-4 max-w-[396px] space-y-5">
       <p className="text-[15px] leading-relaxed">
@@ -170,13 +173,10 @@ function SignInForm({ archive }: { archive: Archive }) {
         autoComplete="current-password"
         error={errors.password?.[0]}
       />
-      <details open={!server || Boolean(serverError)} className="border-y border-rule">
-        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold">
-          Server
-        </summary>
-        <div className="space-y-5 pt-2 pb-5">
+      {!builtInServer && (
+        <>
           <TextField
-            label="Address"
+            label="Server address"
             name="url"
             type="url"
             placeholder="https://your-project.supabase.co"
@@ -190,8 +190,8 @@ function SignInForm({ archive }: { archive: Archive }) {
             hint="From your Supabase project, under API keys."
             error={errors.key?.[0]}
           />
-        </div>
-      </details>
+        </>
+      )}
       <FormError>{error}</FormError>
       <Button type="submit" disabled={isWorking}>
         {isWorking ? "Signing in…" : "Sign in"}

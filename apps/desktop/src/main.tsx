@@ -28,7 +28,7 @@ try {
       },
       deviceName: "Windows computer",
       keepOriginals: true,
-      defaultServer: url && key ? { url, key } : null,
+      builtInServer: url && key ? { url, key } : null,
     }),
     createFileUrls(),
   ]);

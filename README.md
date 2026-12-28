@@ -48,10 +48,12 @@ The APK is signed with the public debug key from the Expo template. That is fine
 
 ## Use the apps with your account
 
-Create the account on the website. The apps only sign in. They ask for the server's address and publishable key, unless these were filled in when the app was built:
+Create the account on the website. The apps only sign in. The server is built in, and nobody who uses the app sees it. Its address and publishable key come from:
 
 - on GitHub, with the repository variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`
 - locally, with the `.env.local` file of each app, copied from its `.env.example`
+
+An app built without them asks for a server on the sign-in form. The app tests need such a build. For Android, `apps/mobile/e2e/repack.sh lifeline.apk lifeline-test.apk` makes one from a finished APK, if `apps/mobile/.env.local` is not there.
 
 A phone reaches a Supabase on your computer at `http://` and the computer's address on your network, such as `http://192.168.1.20:54321`.
 
@@ -67,7 +69,7 @@ The tests create and delete accounts, so they use a separate Supabase on your co
 | `pnpm test:integration`                    | Database, security and Storage tests against local Supabase                       |
 | `pnpm test:e2e`                            | Builds the website for local Supabase and tests it in Microsoft Edge              |
 | `pnpm --filter @lifeline/desktop test:e2e` | The Windows app's screens, in Edge                                                |
-| `apps/mobile/e2e/run.sh lifeline.apk`      | Uses the Android app in a running emulator, next to local Supabase. Needs Maestro |
+| `apps/mobile/e2e/run.sh lifeline-test.apk` | Uses the Android app in a running emulator, next to local Supabase. Needs Maestro |
 | `pnpm db:reset`                            | Recreate the **local** database from migrations and seed data                     |
 | `pnpm exec supabase migration up`          | Apply new migrations and keep the local data                                      |
 | `pnpm db:types`                            | Regenerate `database.types.ts` after changing the schema                          |

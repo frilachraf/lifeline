@@ -180,9 +180,7 @@ export async function signIn(page: Page, server: { url: string; key: string }, p
   await page.getByRole("link", { name: "Settings" }).click();
   await page.getByLabel("Email").fill(person.email);
   await page.getByLabel("Password").fill(person.password);
-  const address = page.getByLabel("Address");
-  if (!(await address.isVisible())) await page.getByText("Server", { exact: true }).click();
-  await address.fill(server.url);
+  await page.getByLabel("Server address").fill(server.url);
   await page.getByLabel("Publishable key").fill(server.key);
   await page.getByRole("button", { name: "Sign in" }).click();
 }

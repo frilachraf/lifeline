@@ -336,25 +336,21 @@ const signInSchema = z.object({
 
 function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
   const { archive } = useArchive();
+  const { builtInServer } = archive;
   const { server, email: known } = useArchiveStatus();
   const [email, setEmail] = useState(known ?? "");
   const [password, setPassword] = useState("");
   const [url, setUrl] = useState(server?.url ?? "");
   const [key, setKey] = useState(server?.key ?? "");
-  const [isServerOpen, setIsServerOpen] = useState(!server);
   const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   const [error, setError] = useState<string>();
   const [isWorking, setIsWorking] = useState(false);
 
   async function signIn() {
-    const input = signInSchema.safeParse({ url, key, email, password });
-    const found = input.success ? {} : z.flattenError(input.error).fieldErrors;
-    setErrors(found);
+    const input = signInSchema.safeParse({ url, key, email, password, ...builtInServer });
+    setErrors(input.success ? {} : z.flattenError(input.error).fieldErrors);
     setError(undefined);
-    if (!input.success) {
-      if (found.url || found.key) setIsServerOpen(true);
-      return;
-    }
+    if (!input.success) return;
     setIsWorking(true);
     try {
       const { email, password, ...server } = input.data;
@@ -390,7 +386,7 @@ function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
         autoComplete="current-password"
         error={errors.password?.[0]}
       />
-      {isServerOpen ? (
+      {!builtInServer && (
         <>
           <TextField
             label="Server address"
@@ -412,8 +408,6 @@ function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
             error={errors.key?.[0]}
           />
         </>
-      ) : (
-        <Button title="Use another server" onPress={() => setIsServerOpen(true)} />
       )}
       <ErrorText>{error}</ErrorText>
       <Button

@@ -22,6 +22,6 @@ async function open(): Promise<Archive> {
     deviceName: "Android phone",
     // Full-size files are fetched when they are opened, to save space and mobile data.
     keepOriginals: false,
-    defaultServer: url && key ? { url, key } : null,
+    builtInServer: url && key ? { url, key } : null,
   });
 }
